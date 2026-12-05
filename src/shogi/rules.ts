@@ -79,7 +79,7 @@ export function moveToUsi(move:Move,side:Side):string {
 
 /** Convert an engine USI move only when it matches a legal move in this position. */
 export function parseLegalUsiMove(position:Position, usi:string):Move|null {
-  const normalized=usi.trim().replace(/^([plnsgbr])\\*/i,(_match,piece:string)=>`${piece.toUpperCase()}*`);
+  const normalized=usi.trim().replace(/^([plnsgbr])\*/i,(_match,piece:string)=>`${piece.toUpperCase()}*`);
   if(!/^(?:[PLNSGBRKplnsgbrk]\*[1-9][a-i]|[1-9][a-i][1-9][a-i]\+?)$/.test(normalized))return null;
   return legalMoves(position).find(move=>moveToUsi(move,position.turn)===normalized)??null;
 }
