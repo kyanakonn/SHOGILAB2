@@ -21,5 +21,7 @@ assert.deepEqual(result.commands, [
 assert.equal(result.unsupported.length, 0);
 const absent = buildProfileCommands([], { level: '三段', style: '矢倉', castle: '穴熊' });
 assert.equal(absent.commands.length, 0);
-assert.equal(absent.unsupported.length, 3);
+assert.equal(absent.unsupported.length, 2);
+const nineDan = buildProfileCommands([limit, elo], { level: '九段', style: 'おまかせ', castle: 'おまかせ' });
+assert.deepEqual(nineDan.commands, ['setoption name USI_LimitStrength value true', 'setoption name USI_Elo value 3400']);
 console.log('USI option parsing and profile mapping tests passed');

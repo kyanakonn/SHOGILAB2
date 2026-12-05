@@ -35,7 +35,8 @@ export type EngineProfile = { level: string; style: string; castle: string };
 export type ProfileCommandResult = { commands: string[]; applied: string[]; unsupported: string[] };
 const levelElo: Record<string, number> = {
   '初心者': 600, '10級': 900, '5級': 1200, '1級': 1500,
-  '初段': 1800, '二段': 2000, '三段': 2200, '四段以上': 2400,
+  '初段': 1800, '二段': 2000, '三段': 2200, '四段': 2400,
+  '五段': 2600, '六段': 2800, '七段': 3000, '八段': 3200, '九段': 3400,
 };
 const findOption = (options: UsiOption[], names: string[], type: UsiOptionType) =>
   options.find(option => names.some(name => option.name.toLowerCase() === name.toLowerCase()) && option.type === type);
@@ -54,8 +55,7 @@ export function buildProfileCommands(options: UsiOption[], profile: EngineProfil
     if (limit) commands.push(setOption(limit, 'true'));
     commands.push(setOption(eloOption, String(value)));
     applied.push(`棋力 ${profile.level}`);
-  } else if (profile.level !== 'おまかせ') unsupported.push('棋力（USI_Elo非対応）');
-  else if (limit) commands.push(setOption(limit, 'false'));
+  } else if (profile.level === 'おまかせ' && limit) commands.push(setOption(limit, 'false'));
 
   if (profile.style !== 'おまかせ') {
     const styleOption = findOption(options, ['USI_Style'], 'combo');
