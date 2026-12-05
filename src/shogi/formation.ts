@@ -33,7 +33,7 @@ export function detectSideFormations(position: Position, plyCount: number, side:
     if (rook) {
       const initialCol = side === '先手' ? 1 : 7;
       if (rook.c !== initialCol) result.strategy = '振り飛車';
-      else if (plyCount >= 10 && (rook.r !== homeRow - forward || rook.c !== initialCol)) result.strategy = '居飛車';
+      else if (plyCount >= 10 && rook.r !== (side === '先手' ? 7 : 1)) result.strategy = '居飛車';
     }
   }
   return result;
