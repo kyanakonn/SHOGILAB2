@@ -2,6 +2,19 @@
 
 将棋Webアプリケーション。React + TypeScript + Viteで構成されています。
 
+## Vercel deployment
+
+このリポジトリはVercelの **Vite** プロジェクトとしてデプロイします。
+
+- Framework Preset: Vite（自動検出）
+- Root Directory: `./`
+- Install Command: `npm install`
+- Build Command: `npm run build`
+- Output Directory: `dist`
+- Environment Variables: 現時点では必須の環境変数なし
+
+`vercel.json` はブラウザ内のpthreadエンジンに必要なCOOP/COEPヘッダーを設定し、WASMファイルを `application/wasm` として配信します。これらのヘッダーをVercel側の設定で上書きしないでください。
+
 ## YaneuraOu WASM engine
 
 SHOGILAB2 currently packages the official YaneuraOu **MATERIAL** WebAssembly build for the `wasm-simd-threads` runtime profile.
@@ -14,5 +27,5 @@ SHOGILAB2 currently packages the official YaneuraOu **MATERIAL** WebAssembly bui
 
 The generated engine files are populated by the manual GitHub Actions workflow **YaneuraOu WASM build** under `public/engines/yaneuraou/wasm-simd-threads/`. Build provenance and the upstream GPL-3.0 license are kept beside the files.
 
-Upstream source: https://github.com/yaneurao/YaneuraOu/tree/96f9f52195f579e352defbc207e35082fc13f718
+Upstream source: https://github.com/yaneurao/YaneuraOu/tree/96f9f52195f579e352defbc207e35082fc13f718  
 License: GPL-3.0. See `public/engines/yaneuraou/wasm-simd-threads/LICENSE` and `SOURCE.txt`.
