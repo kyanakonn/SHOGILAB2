@@ -112,3 +112,13 @@
 .shogi-board .square>.piece,
 .shogi-board .square>span>.piece,
 .move-animation-piece .piece{width:86%;height:92%;font-size:clamp(12px,4.4cqw,30px);line-height:1}
+
+
+/* v0.17.0: dan-level thinking-time estimate and larger hand pieces. */
+.dan-time-estimate{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:4px 7px;border:1px solid rgba(215,185,121,.28);border-radius:5px;background:rgba(215,185,121,.08);color:#b8aa8e;font-size:9px;white-space:nowrap;line-height:1.2}
+.dan-time-estimate b{color:#e5c982;font:700 10px 'DM Mono',monospace}
+.hand-piece{min-width:36px;min-height:36px;padding:4px 8px}
+.hand-piece>span{display:inline-block;font-size:clamp(17px,2vw,23px);line-height:1.1}
+.hand-piece small{font-size:10px}
+@media(max-width:700px){.dan-time-estimate{margin-left:5px;padding:3px 5px;font-size:8px}.dan-time-estimate b{font-size:9px}.hand-piece{min-width:34px;min-height:34px;padding:4px 6px}.hand-piece>span{font-size:19px}}
+@media(max-width:560px){.dan-time-estimate{gap:3px;margin-left:3px;padding:3px 4px;font-size:7px}.dan-time-estimate b{font-size:8px}.hand-piece{min-width:32px;min-height:32px;padding:3px 5px}}
