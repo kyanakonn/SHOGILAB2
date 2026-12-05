@@ -1,0 +1,12 @@
+const assert = require('node:assert/strict');
+const { createInitialPosition } = require('../.tmp/preferences/initialPosition.js');
+const { getMovePreferenceBonus } = require('../.tmp/preferences/preferences.js');
+const initial = createInitialPosition();
+const rookMove = { from: [7, 7], to: [7, 5], promote: false };
+assert.ok(getMovePreferenceBonus(initial, rookMove, '四間飛車', 'おまかせ') > getMovePreferenceBonus(initial, rookMove, '居飛車', 'おまかせ'));
+const board = Array.from({ length: 9 }, () => Array(9).fill(null));
+board[8][4] = { kind: '王', side: '先手' }; board[8][6] = { kind: '金', side: '先手' }; board[7][6] = { kind: '銀', side: '先手' };
+const position = { ...initial, board };
+const kingMove = { from: [8, 4], to: [7, 7], promote: false };
+assert.ok(getMovePreferenceBonus(position, kingMove, 'おまかせ', '美濃囲い') > 0);
+console.log('Strategy and castle preference tests passed');
