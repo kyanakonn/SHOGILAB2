@@ -79,6 +79,20 @@ jobs:
           Build profile: MATERIAL, SIMD, pthreads
           EOF
 
+      - name: Set up Node.js for application verification
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install application dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run SHOGILAB2 test suite
+        run: npm test
+
+      - name: Verify production build
+        run: npm run build
+
       - name: Commit generated engine assets for Vercel deployment
         run: |
           git config user.name "github-actions[bot]"
