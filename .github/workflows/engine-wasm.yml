@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: yaneuraou-wasm-build
@@ -59,6 +59,37 @@ jobs:
           Smoke test: tools/build/tests/wasm_thread_smoke.js
           License: GPL-3.0; see the pinned upstream source tree for license and corresponding source.
           EOF
+
+      - name: Install browser engine assets in the Vite public directory
+        run: |
+          target="public/engines/yaneuraou/wasm-simd-threads"
+          mkdir -p "$target"
+          cp .engine-src/build/wasm/material/lib/yaneuraou.material.js "$target/"
+          cp .engine-src/build/wasm/material/lib/yaneuraou.material.worker.js "$target/"
+          cp .engine-src/build/wasm/material/lib/yaneuraou.material.wasm "$target/"
+          cp .engine-src/LICENSE "$target/LICENSE"
+          cp .engine-src/build/wasm/material/lib/SHOGILAB2_BUILD_INFO.txt "$target/"
+          cat > "$target/SOURCE.txt" <<EOF
+          Corresponding source:
+          https://github.com/yaneurao/YaneuraOu/tree/$YANEURAOU_REF
+
+          Upstream repository: https://github.com/yaneurao/YaneuraOu
+          Upstream commit: $YANEURAOU_REF
+          License: GPL-3.0 (see LICENSE)
+          Build profile: MATERIAL, SIMD, pthreads
+          EOF
+
+      - name: Commit generated engine assets for Vercel deployment
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/engines/yaneuraou/wasm-simd-threads
+          if git diff --cached --quiet; then
+            echo "Engine assets are already up to date."
+          else
+            git commit -m "Add verified YaneuraOu MATERIAL WASM assets"
+            git push origin HEAD:main
+          fi
 
       - name: Upload verified build artifacts
         uses: actions/upload-artifact@v4

@@ -8,7 +8,7 @@ import { getEngineRuntimeAdvice } from './runtimeProfile';
 import { selectEngineAssets } from './engineAssets';
 
 type ToWorker = { type: 'CONNECT' } | { type: 'COMMAND'; command: string } | { type: 'CONFIGURE'; commands: string[] } | { type: 'DISCONNECT' };
-type EngineBridge = { writeLine: (line: string) => void; setOutput: (callback: (line: string) => void) => void; close?: () => void };
+type EngineBridge = { writeLine: (line: string) => void; setOutput: (callback: (line: string) => void) => void; setError?: (callback: (message: string) => void) => void; close?: () => void };
 type WorkerScope = { postMessage: (message: unknown) => void; onmessage: ((event: MessageEvent<ToWorker>) => void) | null; SHOGILAB2_USI?: { create: () => Promise<EngineBridge> | EngineBridge } };
 const scope = self as unknown as WorkerScope;
 let bridge: EngineBridge | null = null;
@@ -90,6 +90,9 @@ scope.onmessage = async (event: MessageEvent<ToWorker>) => {
       const advice = getEngineRuntimeAdvice(capabilities, capabilities.hardwareConcurrency, capabilities.deviceMemoryGB);
       const assets = selectEngineAssets(advice.profile);
       if (!assets) throw new Error('このブラウザでは利用可能なWASMエンジン構成を選択できません。');
+      if (assets.profile !== 'wasm-simd-threads') {
+        throw new Error('現在組み込まれているYaneuraOuはSIMD・マルチスレッド専用です。共有メモリとクロスオリジン分離に対応した環境が必要です。');
+      }
       scope.postMessage({ type: 'ENGINE_PROFILE', profile: assets.profile, adapterUrl: assets.adapterUrl, threads: advice.threads });
       await withTimeout(
         import(/* @vite-ignore */ assets.adapterUrl),
@@ -107,6 +110,7 @@ scope.onmessage = async (event: MessageEvent<ToWorker>) => {
       if (token !== connectionToken) { createdBridge.close?.(); return; }
       bridge = createdBridge;
       bridge.setOutput(handleLine);
+      bridge.setError?.(message => fail(message));
       state = 'usi';
       waitingForUsiOk = true;
       send('usi');
