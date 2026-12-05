@@ -47,7 +47,7 @@ export class EngineClient {
   analyze(sfen: string, milliseconds = 1200) {
     if (this.statusValue !== '接続済み') return;
     this.command(`position sfen ${sfen}`);
-    this.command(`go movetime ${Math.max(100, Math.min(milliseconds, 15000))}`);
+    this.command(`go movetime ${Math.max(1, Math.min(milliseconds, 15000))}`);
   }
   stop() { this.command('stop'); }
   disconnect() { this.lastProfileKey = ''; this.optionsValue = []; this.worker.postMessage({ type: 'DISCONNECT' }); }
