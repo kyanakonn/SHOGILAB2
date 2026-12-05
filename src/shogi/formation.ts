@@ -31,7 +31,7 @@ export function detectSideFormations(position: Position, plyCount: number, side:
     const rook = position.board.flatMap((row, r) => row.map((piece, c) => ({ piece, r, c })))
       .find(item => item.piece?.side === side && (item.piece.kind === '飛' || item.piece.kind === '竜'));
     if (rook) {
-      const initialCol = side === '先手' ? 1 : 7;
+      const initialCol = side === '先手' ? 7 : 1;
       if (rook.c !== initialCol) result.strategy = '振り飛車';
       else if (plyCount >= 10 && rook.r !== (side === '先手' ? 7 : 1)) result.strategy = '居飛車';
     }
