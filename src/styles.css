@@ -105,3 +105,10 @@
 
 .move-animation-piece.drop-animation{animation:shogi-piece-drop .18s cubic-bezier(.2,.72,.25,1) both}
 @keyframes shogi-piece-drop{from{opacity:0;transform:translate3d(0,-18%,0) scale(.72)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+
+
+/* v0.16.1: scale piece silhouettes and glyphs proportionally to each board cell. */
+.shogi-board{container-type:inline-size}
+.shogi-board .square>.piece,
+.shogi-board .square>span>.piece,
+.move-animation-piece .piece{width:86%;height:92%;font-size:clamp(12px,4.4cqw,30px);line-height:1}
