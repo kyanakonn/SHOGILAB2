@@ -50,7 +50,7 @@ jobs:
 
       - name: Record build provenance
         run: |
-          cat > .engine-src/build/wasm/material/SHOGILAB2_BUILD_INFO.txt <<EOF
+          cat > .engine-src/build/wasm/material/lib/SHOGILAB2_BUILD_INFO.txt <<EOF
           SHOGILAB2 YaneuraOu WebAssembly smoke build
           Upstream repository: https://github.com/yaneurao/YaneuraOu
           Upstream commit: $YANEURAOU_REF
