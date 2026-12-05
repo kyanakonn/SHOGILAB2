@@ -60,7 +60,7 @@ function App(){
  const currentSfen=useMemo(()=>toSfen(position),[position]);
  positionSfenRef.current=currentSfen;
  useEffect(()=>{setEngineInfo(null);setEngineBestMove(null);setEngineCandidates([]);},[currentSfen]);
- useEffect(()=>{if(!moveAnimation)return;const timer=window.setTimeout(()=>setMoveAnimation(null),230);return()=>window.clearTimeout(timer);},[moveAnimation]);
+ useEffect(()=>{if(!moveAnimation)return;const timer=window.setTimeout(()=>setMoveAnimation(null),210);return()=>window.clearTimeout(timer);},[moveAnimation]);
  const activeProfile=sideSettings[position.turn];
  const activeProfileKey=JSON.stringify({side:position.turn,level:activeProfile.level,style:activeProfile.style,castle:activeProfile.castle});
  useEffect(()=>{if(!engine||engineState!=='接続済み'||configuredProfileKey.current===activeProfileKey)return;lastAnalyzedSfen.current=null;setEngineInfo(null);setEngineBestMove(null);setEngineCandidates([]);const result=engine.configureProfile(activeProfile);profileConfigPending.current=result.changed;configuredProfileKey.current=activeProfileKey;const applied=result.applied.length?`反映済み：${result.applied.join('・')}`:'対応する棋力・戦法・囲いオプションはありません。';const unsupported=result.unsupported.length?` 未対応：${result.unsupported.join('・')}`:'';setProfileNotice(applied+unsupported+' 棋力は設定に応じて思考時間も調整します。');},[engine,engineState,activeProfileKey,activeProfile]);
