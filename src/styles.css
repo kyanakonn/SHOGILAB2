@@ -102,3 +102,6 @@
 @keyframes shogi-piece-slide{from{transform:translate3d(var(--move-dx),var(--move-dy),0)}to{transform:translate3d(0,0,0)}}
 .shogi-board.assist-auto-turn .square.best-from,.shogi-board.assist-auto-turn .square.best-to{background:transparent!important;box-shadow:none!important}
 .shogi-board.assist-auto-turn .square.best-from::before,.shogi-board.assist-auto-turn .square.best-to::before{content:none!important}
+
+.move-animation-piece.drop-animation{animation:shogi-piece-drop .18s cubic-bezier(.2,.72,.25,1) both}
+@keyframes shogi-piece-drop{from{opacity:0;transform:translate3d(0,-18%,0) scale(.72)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
