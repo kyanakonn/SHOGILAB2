@@ -1,0 +1,7 @@
+Corresponding source:
+https://github.com/yaneurao/YaneuraOu/tree/96f9f52195f579e352defbc207e35082fc13f718
+
+Upstream repository: https://github.com/yaneurao/YaneuraOu
+Upstream commit: 96f9f52195f579e352defbc207e35082fc13f718
+License: GPL-3.0 (see LICENSE)
+Build profile: MATERIAL, SIMD, pthreads
