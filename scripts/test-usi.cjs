@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const usi = require('../.tmp/usi/usi.js');
+const info = usi.parseUsiInfo('info depth 18 seldepth 25 time 1240 nodes 98765 nps 79649 score cp 132 multipv 1 pv 7g7f 3c3d 2g2f');
+assert.equal(info.depth, 18);
+assert.equal(info.seldepth, 25);
+assert.equal(info.timeMs, 1240);
+assert.equal(info.nodes, 98765);
+assert.equal(info.score.value, 132);
+assert.deepEqual(info.pv, ['7g7f', '3c3d', '2g2f']);
+assert.deepEqual(usi.parseUsiBestMove('bestmove 7g7f ponder 3c3d'), { move: '7g7f', ponder: '3c3d' });
+assert.equal(usi.parseUsiBestMove('bestmove (none)'), null);
+assert.equal(usi.formatScore({ type: 'cp', value: -35 }), '-0.35');
+assert.equal(usi.formatScore({ type: 'mate', value: 7 }), '詰み +7');
+console.log('USI parser tests passed');

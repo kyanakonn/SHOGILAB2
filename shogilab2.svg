@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#142630"/>
+  <path d="M256 72 398 132v114c0 93-59 157-142 194-83-37-142-101-142-194V132z" fill="#d7b879"/>
+  <path d="M256 115v278M160 210h192M160 302h192" stroke="#72552f" stroke-width="9" opacity=".55"/>
+  <text x="256" y="285" text-anchor="middle" font-family="serif" font-size="150" font-weight="700" fill="#243039">将</text>
+</svg>

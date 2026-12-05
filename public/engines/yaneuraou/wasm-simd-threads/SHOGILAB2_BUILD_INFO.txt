@@ -1,0 +1,7 @@
+SHOGILAB2 YaneuraOu WebAssembly smoke build
+Upstream repository: https://github.com/yaneurao/YaneuraOu
+Upstream commit: 96f9f52195f579e352defbc207e35082fc13f718
+Emscripten image: emscripten/emsdk:3.1.43
+Target: MATERIAL (material evaluation only; not an NNUE strength build)
+Smoke test: tools/build/tests/wasm_thread_smoke.js
+License: GPL-3.0; see the pinned upstream source tree for license and corresponding source.
