@@ -39,28 +39,30 @@ export function detectSideFormations(position: Position, plyCount: number, side:
   return result;
 }
 
-/** A short low two-pulse buzzer, triggered by a move interaction. */
+/** A short, bright handbell-like chime for a detected formation. */
 export function playFormationSound(): void {
   try {
     const AudioContextClass = window.AudioContext;
     if (!AudioContextClass) return;
     const context = new AudioContextClass();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = 'square';
-    oscillator.frequency.setValueAtTime(145, context.currentTime);
-    oscillator.frequency.setValueAtTime(118, context.currentTime + 0.13);
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.setValueAtTime(0.095, context.currentTime + 0.012);
-    gain.gain.setValueAtTime(0.0001, context.currentTime + 0.095);
-    gain.gain.setValueAtTime(0.095, context.currentTime + 0.14);
-    gain.gain.setValueAtTime(0.0001, context.currentTime + 0.245);
-    oscillator.connect(gain);
-    gain.connect(context.destination);
+    const master = context.createGain();
+    master.gain.setValueAtTime(0.0001, context.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.13, context.currentTime + 0.012);
+    master.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.72);
+    master.connect(context.destination);
+    for (const [frequency, volume] of [[1046.5, 1], [1568, 0.32], [2093, 0.12]] as const) {
+      const oscillator = context.createOscillator();
+      const partialGain = context.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+      partialGain.gain.value = volume;
+      oscillator.connect(partialGain);
+      partialGain.connect(master);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.74);
+    }
     void context.resume();
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.26);
-    oscillator.onended = () => { void context.close(); };
+    window.setTimeout(() => { void context.close(); }, 900);
   } catch {
     // Sound is optional; formation labels still appear when audio is unavailable.
   }

@@ -72,3 +72,14 @@
 @media(max-width:560px){.board-wrap{width:min(100%,calc(100svh - 255px));max-width:540px}.board-frame{padding:9px 7px 8px}.piece{font-size:clamp(12px,4.5vw,22px)}}
 @media(max-height:720px){.board-wrap{width:min(100%,calc(100svh - 245px))}}
 @media(max-height:600px){.board-wrap{width:min(100%,calc(100svh - 205px))}}
+
+
+/* v0.14.2: centered legal-move dots and explicit AI drop preview. */
+.square.legal-target::after{content:none!important}
+.square .legal-dot{position:absolute;left:50%;top:50%;width:22%;height:22%;border-radius:50%;background:rgba(36,104,75,.78);transform:translate(-50%,-50%);pointer-events:none;z-index:3}
+@media(max-width:700px){.square .legal-dot{width:26%;height:26%}}
+.square .best-drop-piece{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:76%;height:86%;clip-path:polygon(50% 0,94% 17%,87% 100%,13% 100%,6% 17%);background:linear-gradient(145deg,#f6dfaa,#d7b879);color:#34281b;font-family:serif;font-size:clamp(14px,2.2vw,25px);font-weight:800;line-height:1;pointer-events:none;z-index:2;text-shadow:0 1px #fff8}
+.hand-piece.best-hand{outline:2px solid #d7b979;background:#ffe8ae;box-shadow:0 0 0 3px rgba(215,185,121,.18)}
+.hand-piece.best-hand::after{content:'AI推奨';position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);white-space:nowrap;padding:2px 5px;border-radius:4px;background:#d7b979;color:#202a30;font-size:8px;font-weight:800;z-index:4}
+.board-actions .flip-board{white-space:nowrap}
+@media(max-width:560px){.board-actions .flip-board{padding:7px 5px;font-size:9px;gap:3px}}
