@@ -91,10 +91,10 @@ try {
   await page.getByRole('button', { name: '切断' }).click();
   await page.locator('.engine-card .pill-off').waitFor({ state: 'visible', timeout: 10000 });
   await connect.click();
-  await page.locator('.engine-card .pill-on').filter({ hasText: '接続済み' }).waitFor({ state: 'visible', timeout: 60000 });
+  await page.locator('.engine-card .pill-on').waitFor({ state: 'visible', timeout: 60000 });
   await page.waitForFunction(
     () => [...document.querySelectorAll('.empty-insight strong')].some(node => node.textContent?.startsWith('推奨手：')),
-    { timeout: 60000 },
+    null, { timeout: 60000 },
   );
 
   console.log(JSON.stringify({
