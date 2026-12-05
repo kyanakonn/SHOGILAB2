@@ -7,7 +7,8 @@ assert.equal(toSfen(initial), 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/L
 assert.equal(legalMoves(initial).length, 30, 'initial position legal move count');
 assert.equal(isInCheck(initial), false);
 assert.equal(moveToUsi({ drop: '歩', to: [4, 4] }, '先手'), 'P*5e');
-assert.equal(moveToUsi({ drop: '歩', to: [4, 4] }, '後手'), 'p*5e');
+assert.equal(moveToUsi({ drop: '歩', to: [4, 4] }, '後手'), 'P*5e', 'USI drop piece letters are uppercase for either side');
+assert.deepEqual(parseLegalUsiMove(initial, 'p*5e'), { drop: '歩', to: [4, 4] }, 'lowercase engine drop notation is normalized');
 assert.deepEqual(parseLegalUsiMove(initial, '7g7f'), { from: [6, 2], to: [5, 2], promote: false }, 'legal USI bestmove maps to a legal board move');
 assert.equal(parseLegalUsiMove(initial, '7g7e'), null, 'illegal engine move is rejected');
 assert.equal(parseLegalUsiMove(initial, 'not-a-move'), null, 'malformed engine move is rejected');
@@ -18,6 +19,9 @@ const afterPawn = applyMove(initial, pawnAdvance);
 assert.equal(afterPawn.turn, '後手');
 assert.equal(afterPawn.board[5][4].side, '先手');
 assert.equal(afterPawn.board[5][4].kind, '歩');
+const gotePawnMove = legalMoves(afterPawn).find(m => m.from?.[0] === 2 && m.from?.[1] === 4 && m.to[0] === 3 && m.to[1] === 4);
+assert.ok(gotePawnMove, 'gote central pawn can advance');
+assert.deepEqual(parseLegalUsiMove(afterPawn, '5c5d'), gotePawnMove, 'gote normal move USI coordinates are accepted');
 
 const nifuPosition = createInitialPosition();
 nifuPosition.hands.先手.歩 = 1;

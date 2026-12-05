@@ -73,13 +73,13 @@ export function legalMovesFrom(position:Position,r:number,c:number):Move[]{retur
 export function legalDrops(position:Position,kind:Move['drop']):Move[]{return legalMoves(position).filter(m=>m.drop===kind);}
 export function moveToUsi(move:Move,side:Side):string {
   const sq=([r,c]:[number,number])=>`${9-c}${'abcdefghi'[r]}`;
-  if(move.drop){const code=move.drop==='歩'?'P':move.drop==='香'?'L':move.drop==='桂'?'N':move.drop==='銀'?'S':move.drop==='金'?'G':move.drop==='角'?'B':'R';return `${side==='先手'?code:code.toLowerCase()}*${sq(move.to)}`;}
+  if(move.drop){const code=move.drop==='歩'?'P':move.drop==='香'?'L':move.drop==='桂'?'N':move.drop==='銀'?'S':move.drop==='金'?'G':move.drop==='角'?'B':'R';return `${code}*${sq(move.to)}`;}
   return `${sq(move.from!)}${sq(move.to)}${move.promote?'+':''}`;
 }
 
 /** Convert an engine USI move only when it matches a legal move in this position. */
 export function parseLegalUsiMove(position:Position, usi:string):Move|null {
-  const normalized=usi.trim();
+  const normalized=usi.trim().replace(/^([plnsgbr])\\*/i,(_match,piece:string)=>`${piece.toUpperCase()}*`);
   if(!/^(?:[PLNSGBRKplnsgbrk]\*[1-9][a-i]|[1-9][a-i][1-9][a-i]\+?)$/.test(normalized))return null;
   return legalMoves(position).find(move=>moveToUsi(move,position.turn)===normalized)??null;
 }

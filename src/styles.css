@@ -83,3 +83,10 @@
 .hand-piece.best-hand::after{content:'AI推奨';position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);white-space:nowrap;padding:2px 5px;border-radius:4px;background:#d7b979;color:#202a30;font-size:8px;font-weight:800;z-index:4}
 .board-actions .flip-board{white-space:nowrap}
 @media(max-width:560px){.board-actions .flip-board{padding:7px 5px;font-size:9px;gap:3px}}
+
+
+/* v0.15.0: redo, per-side auto-assist, and last-move markers. */
+.last-move-destination .last-move-piece-dot{position:absolute;right:5%;top:5%;width:18%;height:18%;border-radius:50%;background:#d63d37;border:1px solid #fff0;box-shadow:0 0 0 1px rgba(85,18,18,.28);z-index:5;pointer-events:none}
+.last-move-origin .last-move-origin-dot{position:absolute;left:50%;top:50%;width:18%;height:18%;border-radius:50%;background:rgba(204,49,45,.82);transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(255,235,220,.55);z-index:4;pointer-events:none}
+.assist-toggle-row{border-top:1px solid rgba(150,170,180,.12);padding-top:9px;margin-top:3px}
+.board-actions{flex-wrap:wrap}
