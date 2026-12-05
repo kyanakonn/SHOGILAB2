@@ -51,7 +51,11 @@ try {
   const failedRequests = [];
   const loadedEngineAssets = new Set();
   page.on('pageerror', error => pageErrors.push(error.message));
-  page.on('requestfailed', request => {\n    if (request.url().includes('/engines/yaneuraou/wasm-simd-threads/')) {\n      failedRequests.push({ url: request.url(), error: request.failure()?.errorText });\n    }\n  });
+  page.on('requestfailed', request => {
+    if (request.url().includes('/engines/yaneuraou/wasm-simd-threads/')) {
+      failedRequests.push({ url: request.url(), error: request.failure()?.errorText });
+    }
+  });
   page.on('response', response => {
     const url = response.url();
     if (url.includes('/engines/yaneuraou/wasm-simd-threads/')) {
