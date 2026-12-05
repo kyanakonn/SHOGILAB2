@@ -97,7 +97,7 @@
 .square{transition:background-color .14s ease,box-shadow .14s ease}
 .square .piece{transition:filter .14s ease,background .14s ease}
 .piece-hidden{visibility:hidden!important}
-.move-animation-piece{position:absolute;left:calc(var(--to-c)*100%/9);top:calc(var(--to-r)*100%/9);width:calc(100%/9);height:calc(100%/9);display:grid;place-items:center;z-index:12;pointer-events:none;will-change:transform;animation:shogi-piece-slide .19s cubic-bezier(.2,.72,.25,1) both}
+.move-animation-piece{position:absolute;display:grid;place-items:center;z-index:12;pointer-events:none;will-change:transform;animation:shogi-piece-slide .19s cubic-bezier(.2,.72,.25,1) both}
 .move-animation-piece .piece{width:78%;height:88%}
 @keyframes shogi-piece-slide{from{transform:translate3d(var(--move-dx),var(--move-dy),0)}to{transform:translate3d(0,0,0)}}
 .shogi-board.assist-auto-turn .square.best-from,.shogi-board.assist-auto-turn .square.best-to{background:transparent!important;box-shadow:none!important}
