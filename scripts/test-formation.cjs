@@ -11,7 +11,6 @@ minoBoard[8][4] = null;
 minoBoard[7][7] = { kind: '王', side: '先手' };
 minoBoard[8][6] = { kind: '金', side: '先手' };
 minoBoard[7][6] = { kind: '銀', side: '先手' };
-minoBoard[7][7] = null;
 minoBoard[6][4] = { kind: '飛', side: '先手' };
 const mino = { ...initial, board: minoBoard };
 assert.equal(detectSideFormations(mino, 8, '先手').castle, '美濃囲い');
