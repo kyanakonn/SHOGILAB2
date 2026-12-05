@@ -50,7 +50,7 @@ jobs:
 
       - name: Record build provenance
         run: |
-          cat > .engine-src/build/wasm/material/lib/SHOGILAB2_BUILD_INFO.txt <<EOF
+          sudo tee .engine-src/build/wasm/material/lib/SHOGILAB2_BUILD_INFO.txt >/dev/null <<EOF
           SHOGILAB2 YaneuraOu WebAssembly smoke build
           Upstream repository: https://github.com/yaneurao/YaneuraOu
           Upstream commit: $YANEURAOU_REF
@@ -68,6 +68,6 @@ jobs:
             .engine-src/build/wasm/material/lib/yaneuraou.material.js
             .engine-src/build/wasm/material/lib/yaneuraou.material.worker.js
             .engine-src/build/wasm/material/lib/yaneuraou.material.wasm
-            .engine-src/build/wasm/material/SHOGILAB2_BUILD_INFO.txt
+            .engine-src/build/wasm/material/lib/SHOGILAB2_BUILD_INFO.txt
           if-no-files-found: error
           retention-days: 14
