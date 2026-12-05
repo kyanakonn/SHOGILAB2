@@ -58,23 +58,25 @@ export function buildProfileCommands(options: UsiOption[], profile: EngineProfil
   } else if (profile.level === 'おまかせ' && limit) commands.push(setOption(limit, 'false'));
 
   const multiPvOption = findOption(options, ['MultiPV'], 'spin');
+  const canCompareCandidates = !!multiPvOption && (multiPvOption.max ?? 3) >= 2;
   let needsCandidateComparison = false;
   if (profile.style !== 'おまかせ') {
     const styleOption = findOption(options, ['USI_Style'], 'combo');
     if (styleOption?.vars.includes(profile.style)) {
       commands.push(setOption(styleOption, profile.style)); applied.push(`戦法 ${profile.style}`);
-    } else if (multiPvOption) { needsCandidateComparison = true; applied.push(`戦法 ${profile.style}（候補比較）`); }
+    } else if (canCompareCandidates) { needsCandidateComparison = true; applied.push(`戦法 ${profile.style}（候補比較）`); }
     else unsupported.push(`戦法 ${profile.style}`);
   }
   if (profile.castle !== 'おまかせ') {
     const castleOption = findOption(options, ['USI_Castle'], 'combo');
     if (castleOption?.vars.includes(profile.castle)) {
       commands.push(setOption(castleOption, profile.castle)); applied.push(`囲い ${profile.castle}`);
-    } else if (multiPvOption) { needsCandidateComparison = true; applied.push(`囲い ${profile.castle}（候補比較）`); }
+    } else if (canCompareCandidates) { needsCandidateComparison = true; applied.push(`囲い ${profile.castle}（候補比較）`); }
     else unsupported.push(`囲い ${profile.castle}`);
   }
-  if (needsCandidateComparison && multiPvOption) {
-    const value = Math.max(multiPvOption.min ?? 3, Math.min(multiPvOption.max ?? 3, 3));
+  if (multiPvOption) {
+    const requested = needsCandidateComparison ? 3 : 1;
+    const value = Math.max(multiPvOption.min ?? requested, Math.min(multiPvOption.max ?? requested, requested));
     commands.push(setOption(multiPvOption, String(value)));
   }
   return { commands, applied, unsupported };
