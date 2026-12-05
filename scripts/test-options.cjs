@@ -11,6 +11,7 @@ assert.deepEqual(style.vars, ['おまかせ', '居飛車', '振り飛車']);
 const limit = parseUsiOption('option name USI_LimitStrength type check default false');
 const elo = parseUsiOption('option name USI_Elo type spin default 1500 min 100 max 4000');
 const castle = parseUsiOption('option name USI_Castle type combo default おまかせ var おまかせ var 美濃囲い');
+const multiPv = parseUsiOption('option name MultiPV type spin default 1 min 1 max 5');
 const result = buildProfileCommands([limit, elo, style, castle], { level: '初段', style: '振り飛車', castle: '美濃囲い' });
 assert.deepEqual(result.commands, [
   'setoption name USI_LimitStrength value true',
@@ -22,6 +23,10 @@ assert.equal(result.unsupported.length, 0);
 const absent = buildProfileCommands([], { level: '三段', style: '矢倉', castle: '穴熊' });
 assert.equal(absent.commands.length, 0);
 assert.equal(absent.unsupported.length, 2);
+const fallback = buildProfileCommands([multiPv], { level: '四段', style: '四間飛車', castle: '美濃囲い' });
+assert.deepEqual(fallback.commands, ['setoption name MultiPV value 3']);
+assert.deepEqual(fallback.applied, ['戦法 四間飛車（候補比較）', '囲い 美濃囲い（候補比較）']);
+assert.equal(fallback.unsupported.length, 0);
 const nineDan = buildProfileCommands([limit, elo], { level: '九段', style: 'おまかせ', castle: 'おまかせ' });
 assert.deepEqual(nineDan.commands, ['setoption name USI_LimitStrength value true', 'setoption name USI_Elo value 3400']);
 console.log('USI option parsing and profile mapping tests passed');
