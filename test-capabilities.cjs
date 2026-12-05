@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const { detectEngineCapabilities } = require('../.tmp/capabilities/capabilities.js');
+const result = detectEngineCapabilities();
+assert.equal(typeof result.wasm, 'boolean');
+assert.equal(typeof result.simd, 'boolean');
+assert.equal(typeof result.worker, 'boolean');
+assert.equal(typeof result.threads, 'boolean');
+assert.equal(typeof result.crossOriginIsolated, 'boolean');
+if (!result.wasm) assert.equal(result.simd, false);
+if (!result.crossOriginIsolated) assert.equal(result.threads, false);
+console.log('Engine capability detection tests passed');
