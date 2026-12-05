@@ -8,7 +8,9 @@ assert.equal(legalMoves(initial).length, 30, 'initial position legal move count'
 assert.equal(isInCheck(initial), false);
 assert.equal(moveToUsi({ drop: '歩', to: [4, 4] }, '先手'), 'P*5e');
 assert.equal(moveToUsi({ drop: '歩', to: [4, 4] }, '後手'), 'P*5e', 'USI drop piece letters are uppercase for either side');
-assert.deepEqual(parseLegalUsiMove(initial, 'p*5e'), { drop: '歩', to: [4, 4] }, 'lowercase engine drop notation is normalized');
+const dropPosition = createInitialPosition();
+dropPosition.hands.先手.歩 = 1;
+assert.deepEqual(parseLegalUsiMove(dropPosition, 'p*5e'), { drop: '歩', to: [4, 4] }, 'lowercase engine drop notation is normalized when the piece is in hand');
 assert.deepEqual(parseLegalUsiMove(initial, '7g7f'), { from: [6, 2], to: [5, 2], promote: false }, 'legal USI bestmove maps to a legal board move');
 assert.equal(parseLegalUsiMove(initial, '7g7e'), null, 'illegal engine move is rejected');
 assert.equal(parseLegalUsiMove(initial, 'not-a-move'), null, 'malformed engine move is rejected');
