@@ -93,6 +93,14 @@ jobs:
       - name: Verify production build
         run: npm run build
 
+      - name: Install Playwright browser test runner
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+
+      - name: Test real YaneuraOu engine in Chromium
+        run: node scripts/test-engine-browser.mjs
+
       - name: Commit generated engine assets for Vercel deployment
         run: |
           git config user.name "github-actions[bot]"

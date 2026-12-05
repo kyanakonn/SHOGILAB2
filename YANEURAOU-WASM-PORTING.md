@@ -49,10 +49,12 @@ browser integration and real USI pipeline, but it is not the requested final
 NNUE playing strength. NNUE weights must be selected separately after
 checking their architecture, provenance, and redistribution terms.
 
+## Browser verification
+
+The manual WASM workflow now runs a Playwright Chromium end-to-end test against the production Vite build. It serves the app with the same COOP/COEP isolation headers as Vercel, verifies SharedArrayBuffer, loads the real adapter/bootstrap/WASM/pthread assets, waits for a legal engine recommendation, then disconnects and reconnects to verify the lifecycle. This checks the actual browser Worker pipeline rather than only the Node smoke test.
+
 ## Verification still required
 
-- GitHub Actions Node build and test.
-- Actual browser Worker connection and real USI output.
-- Stop, disconnect, and repeated connect/disconnect behavior.
+- Actual deployment through Vercel and testing on the deployed origin.
 - Desktop Safari/Chrome and iPad/iOS Safari.
 - A compatible NNUE evaluation build for the final engine.
