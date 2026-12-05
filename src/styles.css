@@ -90,3 +90,15 @@
 .last-move-origin .last-move-origin-dot{position:absolute;left:50%;top:50%;width:18%;height:18%;border-radius:50%;background:rgba(204,49,45,.82);transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(255,235,220,.55);z-index:4;pointer-events:none}
 .assist-toggle-row{border-top:1px solid rgba(150,170,180,.12);padding-top:9px;margin-top:3px}
 .board-actions{flex-wrap:wrap}
+
+
+/* v0.16.0: smooth piece movement and quiet automatic-assist rendering. */
+.shogi-board{position:relative;isolation:isolate}
+.square{transition:background-color .14s ease,box-shadow .14s ease}
+.square .piece{transition:filter .14s ease,background .14s ease}
+.piece-hidden{visibility:hidden!important}
+.move-animation-piece{position:absolute;left:calc(var(--to-c)*100%/9);top:calc(var(--to-r)*100%/9);width:calc(100%/9);height:calc(100%/9);display:grid;place-items:center;z-index:12;pointer-events:none;will-change:transform;animation:shogi-piece-slide .19s cubic-bezier(.2,.72,.25,1) both}
+.move-animation-piece .piece{width:78%;height:88%}
+@keyframes shogi-piece-slide{from{transform:translate3d(var(--move-dx),var(--move-dy),0)}to{transform:translate3d(0,0,0)}}
+.shogi-board.assist-auto-turn .square.best-from,.shogi-board.assist-auto-turn .square.best-to{background:transparent!important;box-shadow:none!important}
+.shogi-board.assist-auto-turn .square.best-from::before,.shogi-board.assist-auto-turn .square.best-to::before{content:none!important}
