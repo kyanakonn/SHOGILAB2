@@ -71,7 +71,7 @@ function legalMovesInternal(position:Position,includePawnMate:boolean):Move[]{
 export function legalMoves(position:Position):Move[]{return legalMovesInternal(position,true);}
 export function legalMovesFrom(position:Position,r:number,c:number):Move[]{return legalMoves(position).filter(m=>m.from?.[0]===r&&m.from?.[1]===c);}
 export function legalDrops(position:Position,kind:Move['drop']):Move[]{return legalMoves(position).filter(m=>m.drop===kind);}
-export function moveToUsi(move:Move,side:Side):string {
+export function moveToUsi(move:Move,_side:Side):string {
   const sq=([r,c]:[number,number])=>`${9-c}${'abcdefghi'[r]}`;
   if(move.drop){const code=move.drop==='歩'?'P':move.drop==='香'?'L':move.drop==='桂'?'N':move.drop==='銀'?'S':move.drop==='金'?'G':move.drop==='角'?'B':'R';return `${code}*${sq(move.to)}`;}
   return `${sq(move.from!)}${sq(move.to)}${move.promote?'+':''}`;
