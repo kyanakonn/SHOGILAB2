@@ -39,24 +39,27 @@ export function detectSideFormations(position: Position, plyCount: number, side:
   return result;
 }
 
-/** A short two-note chime; called only from a move click (user gesture). */
+/** A short low two-pulse buzzer, triggered by a move interaction. */
 export function playFormationSound(): void {
   try {
     const AudioContextClass = window.AudioContext;
     if (!AudioContextClass) return;
     const context = new AudioContextClass();
-    const gain = context.createGain();
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.24);
-    gain.connect(context.destination);
     const oscillator = context.createOscillator();
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(880, context.currentTime);
-    oscillator.frequency.setValueAtTime(1174.66, context.currentTime + 0.09);
+    const gain = context.createGain();
+    oscillator.type = 'square';
+    oscillator.frequency.setValueAtTime(145, context.currentTime);
+    oscillator.frequency.setValueAtTime(118, context.currentTime + 0.13);
+    gain.gain.setValueAtTime(0.0001, context.currentTime);
+    gain.gain.setValueAtTime(0.095, context.currentTime + 0.012);
+    gain.gain.setValueAtTime(0.0001, context.currentTime + 0.095);
+    gain.gain.setValueAtTime(0.095, context.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.0001, context.currentTime + 0.245);
     oscillator.connect(gain);
+    gain.connect(context.destination);
+    void context.resume();
     oscillator.start();
-    oscillator.stop(context.currentTime + 0.25);
+    oscillator.stop(context.currentTime + 0.26);
     oscillator.onended = () => { void context.close(); };
   } catch {
     // Sound is optional; formation labels still appear when audio is unavailable.
