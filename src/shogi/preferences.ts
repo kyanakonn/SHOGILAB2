@@ -76,12 +76,14 @@ function castleScore(position: Position, side: Side, castle: string) {
   // This is especially important for Anaguma: the lance must leave the
   // corner before the king can enter it.
   if (castle === '穴熊') {
-    const step = side === '先手' ? -1 : 1;
-    const inward = side === '先手' ? 1 : -1;
-    for (let c = king.c + inward; c !== target[1]; c += inward) {
-      const blocker = position.board[home][c];
-      if (!blocker) score += 42;
-      else if (blocker.side !== side) score -= 90;
+    const towardCorner = side === '先手' ? -1 : 1;
+    const inward = -towardCorner;
+    if (king.c !== target[1]) {
+      for (let c = king.c + towardCorner; c !== target[1]; c += towardCorner) {
+        const blocker = position.board[home][c];
+        if (!blocker) score += 42;
+        else if (blocker.side !== side) score -= 90;
+      }
     }
     const corner = position.board[target[0]][target[1]];
     if (!corner) score += 55;
