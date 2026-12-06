@@ -234,12 +234,29 @@ export function getMovePreferenceBonus(position: Position, move: Move, style: st
 export function getMoveSequencePreferenceBonus(position: Position, moves: Move[], style: string, castle: string) {
   if (!moves.length || position.moveNumber >= 30
     || ((style === 'おまかせ' || style === 'その他') && (castle === 'おまかせ' || castle === 'その他'))) return 0;
+
+  // Replay the whole PV to keep the board synchronized, but only reward
+  // improvements made by the side whose profile is being evaluated.
+  // A final-position-only score can hide good setup moves when the opponent
+  // later changes the position; accumulating each own move avoids that.
   let current = position;
+  let ownMoveIndex = 0;
+  let accumulated = 0;
   for (const move of moves.slice(0, 20)) {
+    const movingSide = current.turn;
+    const before = movingSide === position.turn
+      ? total(current, position.turn, style, castle)
+      : 0;
     current = applyMove(current, move);
+    if (movingSide !== position.turn) continue;
+
+    const after = total(current, position.turn, style, castle);
+    const progress = after - before;
+    const discount = Math.pow(0.72, ownMoveIndex);
+    accumulated += Math.max(-120, Math.min(120, progress * 2)) * discount;
+    ownMoveIndex++;
   }
-  const progress = total(current, position.turn, style, castle)
-    - total(position, position.turn, style, castle);
+
   const openingWeight = position.moveNumber <= 12 ? 1 : (30 - position.moveNumber) / 18;
-  return Math.round(Math.max(-450, Math.min(450, progress * 3 * openingWeight)));
+  return Math.round(Math.max(-450, Math.min(450, accumulated * openingWeight)));
 }
