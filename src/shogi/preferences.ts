@@ -258,5 +258,5 @@ export function getMoveSequencePreferenceBonus(position: Position, moves: Move[]
   }
 
   const openingWeight = position.moveNumber <= 12 ? 1 : (30 - position.moveNumber) / 18;
-  return Math.round(Math.max(-450, Math.min(450, accumulated * openingWeight)));
+  return Math.round(Math.max(-650, Math.min(650, accumulated * 3.8 * openingWeight)));
 }
