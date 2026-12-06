@@ -12,9 +12,19 @@ self.onmessage = async (event) => {
     initialized = true;
     try {
       const baseUrl = new URL('.', self.location.href);
-      const engineUrl = new URL('./yaneuraou.halfkp.js', baseUrl);
-      const wasmUrl = new URL('./yaneuraou.halfkp.wasm', baseUrl);
-      const wasmResponse = await fetch(wasmUrl);
+      let engineUrl = new URL('./yaneuraou.halfkp.js', baseUrl);
+      let wasmUrl = new URL('./yaneuraou.halfkp.wasm', baseUrl);
+      let factoryName = 'YaneuraOu_HalfKP';
+      let wasmResponse = await fetch(wasmUrl);
+
+      // Keep the currently deployed MATERIAL binary usable until the verified
+      // NNUE build artifacts have been committed by the build workflow.
+      if (wasmResponse.status === 404) {
+        engineUrl = new URL('./yaneuraou.material.js', baseUrl);
+        wasmUrl = new URL('./yaneuraou.material.wasm', baseUrl);
+        factoryName = 'YaneuraOu_Material';
+        wasmResponse = await fetch(wasmUrl);
+      }
       if (!wasmResponse.ok) {
         throw new Error(`WASMファイルを取得できませんでした (HTTP ${wasmResponse.status})`);
       }
@@ -22,7 +32,7 @@ self.onmessage = async (event) => {
       // The generated upstream file is loaded as a classic script, not imported
       // as an ES module, because Emscripten's pthread worker uses importScripts().
       importScripts(engineUrl.href);
-      const factory = self.YaneuraOu_HalfKP;
+      const factory = self[factoryName];
       if (typeof factory !== 'function') {
         throw new Error('生成されたYaneuraOuモジュールを確認できません。');
       }
