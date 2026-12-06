@@ -182,7 +182,11 @@ export function getOpeningPlanSequenceBonus(position: Position, moves: Move[], s
   // A formation bonus must never rescue a line that simply drops material.
   // Compare after the opponent's reply (and our next reply when present), so
   // ordinary exchanges and immediate recaptures are not mistaken for blunders.
-  if (moves.length >= 2 && materialBalance(current, position.turn) - materialBalance(position, position.turn) <= -300) return 0;
+  if (moves.length >= 2) {
+    let safetyPosition = position;
+    for (const move of moves.slice(0, 3)) safetyPosition = applyMove(safetyPosition, move);
+    if (materialBalance(safetyPosition, position.turn) - materialBalance(position, position.turn) <= -300) return 0;
+  }
   const fade = position.moveNumber <= 12 ? 1 : Math.max(0, (30 - position.moveNumber) / 18);
   return Math.round(Math.max(-520, Math.min(520, accumulated * 1.8 * fade)));
 }
