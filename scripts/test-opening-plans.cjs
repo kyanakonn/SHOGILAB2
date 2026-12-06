@@ -63,8 +63,14 @@ const kingTargets = {
 for (const [castle, targets] of Object.entries(kingTargets)) {
   for (const [index, side] of ['先手','後手'].entries()) {
     const from = side === '先手' ? [8,4] : [0,4];
-    const before = getOpeningPlanScore(position, side, 'おまかせ', castle);
-    const placed = movedPiece(position, side, '王', from, targets[index]);
+    let basePosition = position;
+    if (castle === '穴熊') {
+      const lanceFrom = side === '先手' ? [8,8] : [0,0];
+      const lanceTo = side === '先手' ? [7,8] : [1,0];
+      basePosition = movedPiece(position, side, '香', lanceFrom, lanceTo);
+    }
+    const before = getOpeningPlanScore(basePosition, side, 'おまかせ', castle);
+    const placed = movedPiece(basePosition, side, '王', from, targets[index]);
     const after = getOpeningPlanScore(placed, side, 'おまかせ', castle);
     assert.ok(after > before, `${side} ${castle}: king on target square must improve plan score (${before} -> ${after})`);
   }
