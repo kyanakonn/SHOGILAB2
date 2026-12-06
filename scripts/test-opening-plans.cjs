@@ -33,13 +33,30 @@ for (const side of ['先手','後手']) {
   }
 }
 
+// Ranging-rook routes must reward each legal stage on the rook's rank,
+ // never the king's home rank (which is occupied by the king).
+for (const side of ['先手','後手']) {
+  const initialFile = side === '先手' ? 7 : 1;
+  const targetFile = 4;
+  const forward = side === '先手' ? -1 : 1;
+  const home = side === '先手' ? 8 : 0;
+  const rookFrom = side === '先手' ? [7,7] : [1,1];
+  const baseline = getOpeningPlanScore(position, side, '振り飛車', 'おまかせ');
+  const lifted = movedPiece(position, side, '飛', rookFrom, [home + 3 * forward, initialFile]);
+  const swung = movedPiece(lifted, side, '飛', [home + 3 * forward, initialFile], [home + 3 * forward, targetFile]);
+  const settled = movedPiece(swung, side, '飛', [home + 3 * forward, targetFile], [home + forward, targetFile]);
+  assert.ok(getOpeningPlanScore(lifted, side, '振り飛車', 'おまかせ') > baseline, side + ' rook lift must progress the ranging-rook plan');
+  assert.ok(getOpeningPlanScore(swung, side, '振り飛車', 'おまかせ') > getOpeningPlanScore(lifted, side, '振り飛車', 'おまかせ'), side + ' rook swing must progress the plan');
+  assert.ok(getOpeningPlanScore(settled, side, '振り飛車', 'おまかせ') > getOpeningPlanScore(swung, side, '振り飛車', 'おまかせ'), side + ' rook settling must progress the plan');
+}
+
 // King target squares are tested for both sides to catch mirrored-coordinate errors.
 const kingTargets = {
   '矢倉囲い': [[7,2],[1,6]],
   '美濃囲い': [[7,7],[1,1]],
   '高美濃囲い': [[7,7],[1,1]],
   '銀冠': [[6,7],[2,1]],
-  '穴熊': [[8,0],[0,8]],
+  '穴熊': [[8,8],[0,0]],
   '船囲い': [[7,3],[1,5]],
   '左美濃': [[7,1],[1,7]],
 };
