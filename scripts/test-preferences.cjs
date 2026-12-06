@@ -69,6 +69,21 @@ assert.ok(anagumaKnightClear > 0, 'Anaguma must reward clearing the knight from 
 const anagumaLanceMove = getMovePreferenceBonus(initial, { from: [8, 0], to: [7, 0], promote: false }, 'おまかせ', '穴熊');
 assert.ok(anagumaLanceMove > 0, 'Anaguma must reward moving the corner lance so the king can enter');
 
+// A piece left on the king's back-rank route must be penalized, even when
+// that piece is otherwise near a desired defensive-shell square.
+const routeBoard = Array.from({ length: 9 }, () => Array(9).fill(null));
+routeBoard[8][4] = { kind: '王', side: '先手' };
+routeBoard[8][2] = { kind: '金', side: '先手' };
+routeBoard[7][1] = { kind: '銀', side: '先手' };
+const routePosition = { ...initial, board: routeBoard, turn: '先手' };
+const clearAnagumaRoute = { from: [8, 2], to: [7, 2], promote: false };
+const keepAnagumaRouteBlocked = { from: [8, 2], to: [8, 3], promote: false };
+assert.ok(
+  getMovePreferenceBonus(routePosition, clearAnagumaRoute, 'おまかせ', '穴熊')
+    > getMovePreferenceBonus(routePosition, keepAnagumaRouteBlocked, 'おまかせ', '穴熊'),
+  'Anaguma must prefer moving a friendly blocker off the king route'
+);
+
 const lateOpeningPosition = { ...initial, moveNumber: 30 };
 assert.equal(
   getMovePreferenceBonus(lateOpeningPosition, rookMove, '四間飛車', 'おまかせ'),
