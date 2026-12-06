@@ -25,4 +25,12 @@ goteBoard[0][4] = { kind: '王', side: '後手' };
 const gotePosition = { ...initial, board: goteBoard, turn: '後手' };
 const goteMinoMove = { from: [0, 4], to: [1, 7], promote: false };
 assert.ok(getMovePreferenceBonus(gotePosition, goteMinoMove, 'おまかせ', '美濃囲い') > 0, 'gote king must move toward mirrored Mino');
+
+const anagumaSetup = getMovePreferenceBonus(initial, { from: [8, 3], to: [7, 2], promote: false }, 'おまかせ', '穴熊');
+assert.ok(anagumaSetup > 0, 'Anaguma must reward vacating the king route with the gold');
+const anagumaSilverClear = getMovePreferenceBonus(initial, { from: [8, 1], to: [7, 1], promote: false }, 'おまかせ', '穴熊');
+assert.ok(anagumaSilverClear > 0, 'Anaguma must reward clearing the silver from the king route');
+const anagumaLanceMove = getMovePreferenceBonus(initial, { from: [8, 0], to: [7, 0], promote: false }, 'おまかせ', '穴熊');
+assert.ok(anagumaLanceMove > 0, 'Anaguma must reward moving the corner lance so the king can enter');
+
 console.log('Strategy and castle progress tests passed');
