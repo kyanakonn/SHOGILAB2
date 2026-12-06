@@ -102,6 +102,7 @@ function castleScore(position: Position, side: Side, castle: string) {
         const blocker = position.board[home][c];
         if (!blocker) score += 42;
         else if (blocker.side !== side) score -= 90;
+        else score -= 35; // A friendly piece still occupying the king's route must move.
       }
     }
     const corner = position.board[target[0]][target[1]];
@@ -133,9 +134,11 @@ function castleScore(position: Position, side: Side, castle: string) {
       { square: [home + 3 * forward, side === '先手' ? 1 : 7], kinds: silver },
     ],
     '穴熊': [
-      { square: [home + forward, outer + (side === '先手' ? 1 : -1)], kinds: silver },
-      { square: [home, outer + (side === '先手' ? 2 : -2)], kinds: gold },
+      // Standard corner shell: keep the king's back-rank route clear;
+      // the golds and silver settle on the rank in front of the corner.
+      { square: [home + forward, outer + (side === '先手' ? 1 : -1)], kinds: gold },
       { square: [home + forward, outer + (side === '先手' ? 2 : -2)], kinds: gold },
+      { square: [home + 2 * forward, outer + (side === '先手' ? 1 : -1)], kinds: silver },
       { square: [home + forward, outer], kinds: ['香'] },
     ],
     '矢倉囲い': [
