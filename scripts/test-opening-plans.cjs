@@ -71,6 +71,21 @@ for (const [castle, targets] of Object.entries(kingTargets)) {
 }
 
 
+// Anaguma: the corner lance must move before the king can occupy the corner.
+for (const side of ['先手','後手']) {
+  const kingFrom = side === '先手' ? [8,4] : [0,4];
+  const lanceFrom = side === '先手' ? [8,8] : [0,0];
+  const lanceTo = side === '先手' ? [7,8] : [1,0];
+  const kingTo = side === '先手' ? [8,8] : [0,0];
+  const before = getOpeningPlanScore(position, side, 'おまかせ', '穴熊');
+  const cleared = movedPiece(position, side, '香', lanceFrom, lanceTo);
+  const afterLance = getOpeningPlanScore(cleared, side, 'おまかせ', '穴熊');
+  assert.ok(afterLance > before, side + ' anaguma: advancing the corner lance must be the first rewarded step');
+  const kingMoved = movedPiece(cleared, side, '王', kingFrom, kingTo);
+  assert.ok(getOpeningPlanScore(kingMoved, side, 'おまかせ', '穴熊') > afterLance,
+    side + ' anaguma: king can enter the corner only after the lance moves');
+}
+
 const tacticalBoard = Array.from({ length: 9 }, () => Array(9).fill(null));
 tacticalBoard[8][4] = { kind: '王', side: '先手' };
 tacticalBoard[0][4] = { kind: '王', side: '後手' };
