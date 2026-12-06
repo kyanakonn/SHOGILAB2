@@ -3,13 +3,34 @@ const { createInitialPosition } = require('../.tmp/preferences/initialPosition.j
 const { applyMove } = require('../.tmp/preferences/rules.js');
 const { getMovePreferenceBonus } = require('../.tmp/preferences/preferences.js');
 const initial = createInitialPosition();
-const rookMove = { from: [7, 7], to: [7, 5], promote: false };
+const rookMove = { from: [7, 7], to: [7, 3], promote: false };
 const rookProgress = getMovePreferenceBonus(initial, rookMove, '四間飛車', 'おまかせ');
-const rookMoveBack = { from: [7, 5], to: [7, 7], promote: false };
+const rookMoveBack = { from: [7, 3], to: [7, 7], promote: false };
 const afterRookMove = { ...applyMove(initial, rookMove), turn: '先手' };
 assert.ok(rookProgress > 0, 'a rook move toward the selected fourth-file plan must be rewarded');
 assert.ok(getMovePreferenceBonus(afterRookMove, rookMoveBack, '四間飛車', 'おまかせ') < 0, 'a move that abandons the selected rook file must be discouraged');
 assert.ok(rookProgress > getMovePreferenceBonus(initial, rookMove, '居飛車', 'おまかせ'));
+
+// Board columns run from 9-file (0) to 1-file (8). Verify each named
+// Ranging Rook system targets the correct file for both players.
+function rookTestPosition(side, square) {
+  const testBoard = Array.from({ length: 9 }, () => Array(9).fill(null));
+  testBoard[square[0]][square[1]] = { kind: '飛', side };
+  testBoard[side === '先手' ? 8 : 0][4] = { kind: '王', side };
+  return { ...initial, board: testBoard, turn: side };
+}
+const senteFour = rookTestPosition('先手', [7, 7]);
+const goteFour = rookTestPosition('後手', [1, 1]);
+const senteThree = rookTestPosition('先手', [7, 7]);
+const goteThree = rookTestPosition('後手', [1, 1]);
+const senteMukai = rookTestPosition('先手', [7, 7]);
+const goteMukai = rookTestPosition('後手', [1, 1]);
+assert.ok(getMovePreferenceBonus(senteFour, { from: [7, 7], to: [7, 3], promote: false }, '四間飛車', 'おまかせ') > getMovePreferenceBonus(senteFour, { from: [7, 7], to: [7, 5], promote: false }, '四間飛車', 'おまかせ'), 'sente Shikenbisha target must be 6-file');
+assert.ok(getMovePreferenceBonus(goteFour, { from: [1, 1], to: [1, 5], promote: false }, '四間飛車', 'おまかせ') > getMovePreferenceBonus(goteFour, { from: [1, 1], to: [1, 3], promote: false }, '四間飛車', 'おまかせ'), 'gote Shikenbisha target must be 4-file');
+assert.ok(getMovePreferenceBonus(senteThree, { from: [7, 7], to: [7, 2], promote: false }, '三間飛車', 'おまかせ') > getMovePreferenceBonus(senteThree, { from: [7, 7], to: [7, 4], promote: false }, '三間飛車', 'おまかせ'), 'sente Sangenbisha target must be 7-file');
+assert.ok(getMovePreferenceBonus(goteThree, { from: [1, 1], to: [1, 6], promote: false }, '三間飛車', 'おまかせ') > getMovePreferenceBonus(goteThree, { from: [1, 1], to: [1, 4], promote: false }, '三間飛車', 'おまかせ'), 'gote Sangenbisha target must be 3-file');
+assert.ok(getMovePreferenceBonus(senteMukai, { from: [7, 7], to: [7, 1], promote: false }, '向かい飛車', 'おまかせ') > getMovePreferenceBonus(senteMukai, { from: [7, 7], to: [7, 0], promote: false }, '向かい飛車', 'おまかせ'), 'sente Mukai-bisha target must be 8-file');
+assert.ok(getMovePreferenceBonus(goteMukai, { from: [1, 1], to: [1, 7], promote: false }, '向かい飛車', 'おまかせ') > getMovePreferenceBonus(goteMukai, { from: [1, 1], to: [1, 8], promote: false }, '向かい飛車', 'おまかせ'), 'gote Mukai-bisha target must be 2-file');
 
 const laneBoard = Array.from({ length: 9 }, () => Array(9).fill(null));
 laneBoard[7][7] = { kind: '飛', side: '先手' };
