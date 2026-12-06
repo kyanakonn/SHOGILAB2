@@ -13,6 +13,11 @@ assert.ok(rookProgress > getMovePreferenceBonus(initial, rookMove, '居飛車', 
 const board = Array.from({ length: 9 }, () => Array(9).fill(null));
 board[8][4] = { kind: '王', side: '先手' }; board[8][6] = { kind: '金', side: '先手' }; board[7][6] = { kind: '銀', side: '先手' };
 const position = { ...initial, board };
-const kingMove = { from: [8, 4], to: [7, 7], promote: false };
+const kingMove = { from: [8, 4], to: [7, 1], promote: false };
 assert.ok(getMovePreferenceBonus(position, kingMove, 'おまかせ', '美濃囲い') > 0, 'a king move toward the selected castle must be rewarded');
+const goteBoard = Array.from({ length: 9 }, () => Array(9).fill(null));
+goteBoard[0][4] = { kind: '王', side: '後手' };
+const gotePosition = { ...initial, board: goteBoard, turn: '後手' };
+const goteMinoMove = { from: [0, 4], to: [1, 7], promote: false };
+assert.ok(getMovePreferenceBonus(gotePosition, goteMinoMove, 'おまかせ', '美濃囲い') > 0, 'gote king must move toward mirrored Mino');
 console.log('Strategy and castle progress tests passed');
