@@ -101,9 +101,11 @@ setupBoard[8][4] = { kind: '王', side: '先手' };
 setupBoard[8][3] = { kind: '金', side: '先手' };
 setupBoard[8][2] = { kind: '銀', side: '先手' };
 setupBoard[8][0] = { kind: '香', side: '先手' };
+setupBoard[1][4] = { kind: '歩', side: '後手' };
 const setupPosition = { ...initial, board: setupBoard, turn: '先手' };
 const stagedMoves = [
   { from: [8, 3], to: [7, 2], promote: false },
+  { from: [1, 4], to: [2, 4], promote: false },
   { from: [8, 2], to: [7, 1], promote: false },
 ];
 const sequenceScore = getMoveSequencePreferenceBonus(setupPosition, stagedMoves, 'おまかせ', '穴熊');
