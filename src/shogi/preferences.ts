@@ -110,10 +110,8 @@ function castleScore(position: Position, side: Side, castle: string) {
     else if (corner.side === side && corner.kind !== '香') score -= 100;
     const lance = position.board[home + forward][outer];
     if (lance?.side === side && lance.kind === '香') score += 75;
-    // The corner-side silver and golds form the shell around the king.
-    if (at(position, side, [home + forward, outer + inward], ['銀', '全'])) score += 55;
-    if (at(position, side, [home, outer + 2 * inward], ['金', '全'])) score += 35;
-    if (at(position, side, [home + forward, outer + 2 * inward], ['金', '全'])) score += 35;
+    // Shell-piece placement is scored once by the shared shell map below.
+    // Avoid duplicate rewards for the old, mismatched corner squares.
   }
 
   const gold = ['金', '全'];
