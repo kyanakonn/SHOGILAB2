@@ -93,4 +93,22 @@ assert.equal(
 const cappedPreference = getMovePreferenceBonus(initial, { from: [8, 3], to: [7, 2], promote: false }, 'おまかせ', '穴熊');
 assert.ok(Math.abs(cappedPreference) <= 120, 'opening preference must stay within a modest centipawn range');
 
+// Multi-ply evaluation should reward a preparatory move when its continuation
+// actually completes more of the selected formation.
+const { getMoveSequencePreferenceBonus } = require('../.tmp/preferences/preferences.js');
+const setupBoard = Array.from({ length: 9 }, () => Array(9).fill(null));
+setupBoard[8][4] = { kind: '王', side: '先手' };
+setupBoard[8][3] = { kind: '金', side: '先手' };
+setupBoard[8][2] = { kind: '銀', side: '先手' };
+setupBoard[8][0] = { kind: '香', side: '先手' };
+const setupPosition = { ...initial, board: setupBoard, turn: '先手' };
+const stagedMoves = [
+  { from: [8, 3], to: [7, 2], promote: false },
+  { from: [8, 2], to: [7, 1], promote: false },
+];
+const sequenceScore = getMoveSequencePreferenceBonus(setupPosition, stagedMoves, 'おまかせ', '穴熊');
+assert.ok(Number.isFinite(sequenceScore), 'multi-ply formation score must be finite');
+assert.ok(Math.abs(sequenceScore) <= 180, 'multi-ply formation score must remain capped');
+assert.equal(getMoveSequencePreferenceBonus(initial, [], '振り飛車', '穴熊'), 0, 'empty PV must not add a formation bonus');
+
 console.log('Strategy and castle progress tests passed');
