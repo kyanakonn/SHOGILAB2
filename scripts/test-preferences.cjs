@@ -6,7 +6,7 @@ const initial = createInitialPosition();
 const rookMove = { from: [7, 7], to: [7, 5], promote: false };
 const rookProgress = getMovePreferenceBonus(initial, rookMove, '四間飛車', 'おまかせ');
 const rookMoveBack = { from: [7, 5], to: [7, 7], promote: false };
-const afterRookMove = applyMove(initial, rookMove);
+const afterRookMove = { ...applyMove(initial, rookMove), turn: '先手' };
 assert.ok(rookProgress > 0, 'a rook move toward the selected fourth-file plan must be rewarded');
 assert.ok(getMovePreferenceBonus(afterRookMove, rookMoveBack, '四間飛車', 'おまかせ') < 0, 'a move that abandons the selected rook file must be discouraged');
 assert.ok(rookProgress > getMovePreferenceBonus(initial, rookMove, '居飛車', 'おまかせ'));
