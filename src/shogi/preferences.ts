@@ -228,7 +228,7 @@ export function getMovePreferenceBonus(position: Position, move: Move, style: st
 /**
  * Score the whole candidate principal variation, not just its first move.
  * Early preparation moves receive credit when they lead toward the selected
- * formation several plies later. Later plies are discounted to avoid overfitting
+ * formation up to six of the configured side's turns later. Later plies are discounted to avoid overfitting
  * to speculative engine lines.
  */
 export function getMoveSequencePreferenceBonus(position: Position, moves: Move[], style: string, castle: string) {
@@ -236,7 +236,7 @@ export function getMoveSequencePreferenceBonus(position: Position, moves: Move[]
   let current = position;
   let totalBonus = 0;
   let discount = 1;
-  for (let index = 0; index < Math.min(moves.length, 8); index++) {
+  for (let index = 0; index < Math.min(moves.length, 12); index++) {
     const move = moves[index];
     // The PV alternates sides. Only score the configured side's own moves;
     // still replay opponent moves so subsequent positions stay synchronized.
