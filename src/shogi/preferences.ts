@@ -239,11 +239,16 @@ export function getMoveSequencePreferenceBonus(position: Position, moves: Move[]
   let current = position;
   let totalBonus = 0;
   let discount = 1;
-  for (const move of moves.slice(0, 8)) {
-    const bonus = getMovePreferenceBonus(current, move, style, castle);
-    totalBonus += bonus * discount;
+  for (let index = 0; index < Math.min(moves.length, 8); index++) {
+    const move = moves[index];
+    // The PV alternates sides. Only score the configured side's own moves;
+    // still replay opponent moves so subsequent positions stay synchronized.
+    if (current.turn === position.turn) {
+      const bonus = getMovePreferenceBonus(current, move, style, castle);
+      totalBonus += bonus * discount;
+      discount *= 0.72;
+    }
     current = applyMove(current, move);
-    discount *= 0.72;
   }
   return Math.round(Math.max(-180, Math.min(180, totalBonus)));
 }
