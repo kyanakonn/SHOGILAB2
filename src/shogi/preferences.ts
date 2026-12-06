@@ -206,10 +206,20 @@ function total(position: Position, side: Side, style: string, castle: string) {
     + (castle === 'おまかせ' || castle === 'その他' ? 0 : castleScore(position, side, castle));
 }
 
-/** Softly promote candidate moves that make measurable progress toward the selected opening plan. */
+/**
+ * Apply opening-plan preferences as a small centipawn adjustment.
+ * The plan is most relevant in the opening and fades out before the middlegame,
+ * so it cannot keep pulling the engine away from tactical play indefinitely.
+ */
 export function getMovePreferenceBonus(position: Position, move: Move, style: string, castle: string) {
   if ((style === 'おまかせ' || style === 'その他') && (castle === 'おまかせ' || castle === 'その他')) return 0;
+  if (position.moveNumber >= 30) return 0;
+
   const after = applyMove(position, move);
   const progress = total(after, position.turn, style, castle) - total(position, position.turn, style, castle);
-  return Math.max(-900, Math.min(900, progress * 12));
+  const openingWeight = position.moveNumber <= 12
+    ? 1
+    : (30 - position.moveNumber) / 18;
+  const centipawnBonus = Math.max(-120, Math.min(120, progress * 2));
+  return Math.round(centipawnBonus * openingWeight);
 }
