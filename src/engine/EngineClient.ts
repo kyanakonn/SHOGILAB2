@@ -34,9 +34,9 @@ export class EngineClient {
   subscribe(listener: Listener) { this.listeners.add(listener); return () => this.listeners.delete(listener); }
   get status() { return this.statusValue; }
   get options() { return this.optionsValue; }
-  configureProfile(profile: EngineProfile) {
+  configureProfile(profile: EngineProfile, threadLimit = 2) {
     const key = JSON.stringify(profile);
-    const result = buildProfileCommands(this.optionsValue, profile);
+    const result = buildProfileCommands(this.optionsValue, profile, threadLimit);
     if (key === this.lastProfileKey) return { applied: result.applied, unsupported: result.unsupported, changed: false };
     this.lastProfileKey = key;
     if (result.commands.length && this.statusValue === '接続済み') this.worker.postMessage({ type: 'CONFIGURE', commands: result.commands });
