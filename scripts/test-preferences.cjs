@@ -10,6 +10,11 @@ const afterRookMove = { ...applyMove(initial, rookMove), turn: '先手' };
 assert.ok(rookProgress > 0, 'a rook move toward the selected fourth-file plan must be rewarded');
 assert.ok(getMovePreferenceBonus(afterRookMove, rookMoveBack, '四間飛車', 'おまかせ') < 0, 'a move that abandons the selected rook file must be discouraged');
 assert.ok(rookProgress > getMovePreferenceBonus(initial, rookMove, '居飛車', 'おまかせ'));
+const genericRookProgress = getMovePreferenceBonus(initial, rookMove, '振り飛車', 'おまかせ');
+assert.ok(genericRookProgress > 0, 'generic Ranging Rook must reward movement toward the central files');
+const wrongDirectionRook = { from: [7, 7], to: [7, 8], promote: false };
+assert.ok(getMovePreferenceBonus(initial, wrongDirectionRook, '振り飛車', 'おまかせ') < 0, 'generic Ranging Rook must not reward movement farther from its target zone');
+
 const board = Array.from({ length: 9 }, () => Array(9).fill(null));
 board[8][4] = { kind: '王', side: '先手' }; board[8][6] = { kind: '金', side: '先手' }; board[7][6] = { kind: '銀', side: '先手' };
 const position = { ...initial, board };
