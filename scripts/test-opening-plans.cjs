@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const { createInitialPosition } = require('../.tmp/opening-plans/initialPosition.js');
+const { getOpeningPlanScore, getOpeningPlanSequenceBonus } = require('../.tmp/opening-plans/openingPlans.js');
+const { legalMoves } = require('../.tmp/opening-plans/rules.js');
+const styles = ['おまかせ','居飛車','振り飛車','四間飛車','三間飛車','中飛車','向かい飛車','矢倉','角換わり','相掛かり','雁木','その他'];
+const castles = ['おまかせ','居玉','矢倉囲い','美濃囲い','高美濃囲い','銀冠','穴熊','船囲い','左美濃','その他'];
+const position = createInitialPosition();
+for (const side of ['先手','後手']) for (const style of styles) for (const castle of castles) assert.equal(Number.isFinite(getOpeningPlanScore(position, side, style, castle)), true, `score must be finite: ${style}/${castle}`);
+const firstLegal = legalMoves(position)[0];
+assert.equal(Number.isFinite(getOpeningPlanSequenceBonus(position, [firstLegal], '振り飛車', '穴熊')), true);
+const illegal = { to: [4,4], from: [8,8], promote: false };
+assert.equal(getOpeningPlanSequenceBonus(position, [illegal], '振り飛車', '穴熊'), 0);
+console.log('Opening plan tests passed');
