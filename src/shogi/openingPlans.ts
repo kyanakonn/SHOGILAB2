@@ -95,7 +95,10 @@ function castlePlan(castle: string): Plan | null {
   };
   const king = kingTargets[castle];
   if (!king) return null;
-  const steps: Step[] = [target('玉を指定位置へ移動', king, '王')];
+  // Anaguma must clear the corner with the lance before the king can enter it.
+  const steps: Step[] = castle === '穴熊'
+    ? [target('香を前進させて玉の通路を開ける', side => [h(side) + f(side), sideFile(side, 8, 0)], '香')]
+    : [target('玉を指定位置へ移動', king, '王')];
   if (castle === '居玉') return { steps };
   if (castle === '美濃囲い' || castle === '高美濃囲い' || castle === '銀冠') {
     // 先手の美濃は３八金・４七銀を基本形の目安にする。後手は左右反転。
@@ -109,7 +112,7 @@ function castlePlan(castle: string): Plan | null {
     }
   } else if (castle === '穴熊') {
     // Sente: 玉1九・金2八/3八・銀3七. Gote is the exact mirror.
-    steps.push(target('香を前進させて玉の通路を開ける', side => [h(side) + f(side), sideFile(side, 8, 0)], '香'));
+    steps.push(target('玉を穴熊の隅へ移動', king, '王'));
     steps.push(target('穴熊の金を配置', side => [h(side) + f(side), sideFile(side, 7, 1)], '金', '全'));
     steps.push(target('穴熊の銀を配置', side => [h(side) + 2 * f(side), sideFile(side, 6, 2)], '銀', '全'));
     steps.push(target('穴熊の外側を金で補強', side => [h(side) + f(side), sideFile(side, 6, 2)], '金', '全'));
