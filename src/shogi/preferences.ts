@@ -72,6 +72,28 @@ function castleScore(position: Position, side: Side, castle: string) {
   let score = Math.max(0, 250 - distance([king.r, king.c], target) * 58);
   score += Math.min(70, guards(position, side, king.r, king.c) * 17);
 
+  // Reward clearing the king's actual route into the selected castle.
+  // This is especially important for Anaguma: the lance must leave the
+  // corner before the king can enter it.
+  if (castle === '穴熊') {
+    const step = side === '先手' ? -1 : 1;
+    const inward = side === '先手' ? 1 : -1;
+    for (let c = king.c + inward; c !== target[1]; c += inward) {
+      const blocker = position.board[home][c];
+      if (!blocker) score += 42;
+      else if (blocker.side !== side) score -= 90;
+    }
+    const corner = position.board[target[0]][target[1]];
+    if (!corner) score += 55;
+    else if (corner.side === side && corner.kind !== '香') score -= 100;
+    const lance = position.board[home + forward][outer];
+    if (lance?.side === side && lance.kind === '香') score += 75;
+    // The corner-side silver and golds form the shell around the king.
+    if (at(position, side, [home + forward, outer + inward], ['銀', '全'])) score += 55;
+    if (at(position, side, [home, outer + 2 * inward], ['金', '全'])) score += 35;
+    if (at(position, side, [home + forward, outer + 2 * inward], ['金', '全'])) score += 35;
+  }
+
   const gold = ['金', '全'];
   const silver = ['銀', '全'];
   const shell: Record<string, { square: Square; kinds: string[] }[]> = {
@@ -90,9 +112,10 @@ function castleScore(position: Position, side: Side, castle: string) {
       { square: [home + 3 * forward, side === '先手' ? 1 : 7], kinds: silver },
     ],
     '穴熊': [
-      { square: [home + forward, side === '先手' ? 1 : 7], kinds: gold },
-      { square: [home + forward, outer], kinds: silver },
-      { square: [home, outer], kinds: ['香'] },
+      { square: [home + forward, outer + (side === '先手' ? 1 : -1)], kinds: silver },
+      { square: [home, outer + (side === '先手' ? 2 : -2)], kinds: gold },
+      { square: [home + forward, outer + (side === '先手' ? 2 : -2)], kinds: gold },
+      { square: [home + forward, outer], kinds: ['香'] },
     ],
     '矢倉囲い': [
       { square: [home + forward, side === '先手' ? 3 : 5], kinds: gold },
