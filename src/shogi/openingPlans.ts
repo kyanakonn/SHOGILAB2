@@ -171,7 +171,7 @@ function materialBalance(position: Position, side: Side): number {
  * Every replayed move is checked against the local rules before it is applied.
  */
 export function getOpeningPlanSequenceBonus(position: Position, moves: Move[], style: string, castle: string): number {
-  if (!moves.length || position.moveNumber >= 30) return 0;
+  if (!moves.length || position.moveNumber >= 60) return 0;
   let current = position;
   let accumulated = 0;
   let ownIndex = 0;
@@ -204,6 +204,7 @@ export function getOpeningPlanSequenceBonus(position: Position, moves: Move[], s
     for (const move of moves.slice(0, 3)) safetyPosition = applyMove(safetyPosition, move);
     if (materialBalance(safetyPosition, position.turn) - materialBalance(position, position.turn) <= -300) return 0;
   }
-  const fade = position.moveNumber <= 12 ? 1 : Math.max(0, (30 - position.moveNumber) / 18);
+  // moveNumber advances on every ply, so keep the plan active through 30 full moves.
+  const fade = position.moveNumber <= 24 ? 1 : Math.max(0, (60 - position.moveNumber) / 36);
   return Math.round(Math.max(-520, Math.min(520, accumulated * 1.8 * fade)));
 }
