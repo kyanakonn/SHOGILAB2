@@ -96,7 +96,6 @@ function castleScore(position: Position, side: Side, castle: string) {
   // corner before the king can enter it.
   if (castle === '穴熊') {
     const towardCorner = side === '先手' ? -1 : 1;
-    const inward = -towardCorner;
     if (king.c !== target[1]) {
       for (let c = king.c + towardCorner; c !== target[1]; c += towardCorner) {
         const blocker = position.board[home][c];
