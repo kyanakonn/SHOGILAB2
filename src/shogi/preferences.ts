@@ -46,7 +46,26 @@ function rookScore(position: Position, side: Side, style: string) {
   };
   const target = targetFiles[style];
   if (target === undefined) return 0;
-  return Math.max(0, 240 - Math.abs(rook.c - target) * 65);
+  let score = Math.max(0, 240 - Math.abs(rook.c - target) * 65);
+
+  // For Ranging Rook, reward clearing the rook's horizontal development lane.
+  // The rook can only slide toward its selected file when friendly pieces no
+  // longer occupy the squares between its starting file and the destination.
+  if (style !== '居飛車') {
+    const home = side === '先手' ? 8 : 0;
+    const rookRank = home + (side === '先手' ? -1 : 1);
+    const startFile = side === '先手' ? 7 : 1;
+    if (rook.r === rookRank && rook.c === startFile && target !== startFile) {
+      const step = target > startFile ? 1 : -1;
+      for (let file = startFile + step; file !== target + step; file += step) {
+        const blocker = position.board[rookRank][file];
+        if (!blocker) score += 24;
+        else if (blocker.side !== side) score -= 70;
+        else score -= 18;
+      }
+    }
+  }
+  return score;
 }
 
 function castleScore(position: Position, side: Side, castle: string) {
