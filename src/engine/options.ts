@@ -33,10 +33,16 @@ export function parseUsiOption(line: string): UsiOption | null {
 
 export type EngineProfile = { level: string; style: string; castle: string };
 export type ProfileCommandResult = { commands: string[]; applied: string[]; unsupported: string[] };
+// Approximate strength ladder for the engine's Stockfish-compatible UCI limiter.
 const levelElo: Record<string, number> = {
-  '初心者': 1200, '10級': 1600, '5級': 1900, '1級': 2200,
-  '初段': 2500, '二段': 2700, '三段': 2900, '四段': 3100,
-  '五段': 3300, '六段': 3500, '七段': 3700, '八段': 3900, '九段': 4000,
+  '初心者': 1350, '10級': 1500, '5級': 1650, '1級': 1800,
+  '初段': 1950, '二段': 2100, '三段': 2250, '四段': 2400,
+  '五段': 2550, '六段': 2700, '七段': 2850, '八段': 3000, '九段': 3150,
+};
+const levelSkill: Record<string, number> = {
+  '初心者': 0, '10級': 2, '5級': 4, '1級': 6,
+  '初段': 8, '二段': 10, '三段': 12, '四段': 14,
+  '五段': 15, '六段': 16, '七段': 17, '八段': 18, '九段': 20,
 };
 const findOption = (options: UsiOption[], names: string[], type: UsiOptionType) =>
   options.find(option => names.some(name => option.name.toLowerCase() === name.toLowerCase()) && option.type === type);
@@ -48,14 +54,30 @@ export function buildProfileCommands(options: UsiOption[], profile: EngineProfil
   const applied: string[] = [];
   const unsupported: string[] = [];
   const elo = levelElo[profile.level];
-  const limit = findOption(options, ['USI_LimitStrength'], 'check');
-  const eloOption = findOption(options, ['USI_Elo'], 'spin');
-  if (profile.level !== 'おまかせ' && elo !== undefined && eloOption) {
-    const value = Math.max(eloOption.min ?? elo, Math.min(eloOption.max ?? elo, elo));
-    if (limit) commands.push(setOption(limit, 'true'));
-    commands.push(setOption(eloOption, String(value)));
-    applied.push(`棋力 ${profile.level}（強め設定）`);
-  } else if (profile.level === 'おまかせ' && limit) commands.push(setOption(limit, 'false'));
+  const limit = findOption(options, ['UCI_LimitStrength', 'USI_LimitStrength'], 'check');
+  const eloOption = findOption(options, ['UCI_Elo', 'USI_Elo'], 'spin');
+  const skillOption = findOption(options, ['Skill Level'], 'spin');
+  if (profile.level !== 'おまかせ' && elo !== undefined) {
+    if (limit && eloOption) {
+      const value = Math.max(eloOption.min ?? elo, Math.min(eloOption.max ?? elo, elo));
+      commands.push(setOption(limit, 'true'));
+      commands.push(setOption(eloOption, String(value)));
+      applied.push(`棋力調整 ${profile.level}（Elo ${value}・目安）`);
+      if (skillOption) {
+        const skill = levelSkill[profile.level] ?? 20;
+        commands.push(setOption(skillOption, String(Math.max(skillOption.min ?? skill, Math.min(skillOption.max ?? skill, skill)))));
+      }
+    } else if (skillOption) {
+      const skill = levelSkill[profile.level] ?? 20;
+      commands.push(setOption(skillOption, String(Math.max(skillOption.min ?? skill, Math.min(skillOption.max ?? skill, skill)))));
+      applied.push(`棋力調整 ${profile.level}（Skill Level ${skill}）`);
+    } else {
+      unsupported.push(`段位別の棋力調整（${profile.level}）`);
+    }
+  } else if (profile.level === 'おまかせ' && limit) {
+    commands.push(setOption(limit, 'false'));
+    if (skillOption) commands.push(setOption(skillOption, String(skillOption.max ?? 20)));
+  }
 
   // Give the search a useful transposition table and use the available worker threads.
   const hash = findOption(options, ['USI_Hash', 'Hash'], 'spin');
