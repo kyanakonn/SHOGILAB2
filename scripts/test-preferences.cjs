@@ -48,4 +48,13 @@ assert.ok(anagumaKnightClear > 0, 'Anaguma must reward clearing the knight from 
 const anagumaLanceMove = getMovePreferenceBonus(initial, { from: [8, 0], to: [7, 0], promote: false }, 'おまかせ', '穴熊');
 assert.ok(anagumaLanceMove > 0, 'Anaguma must reward moving the corner lance so the king can enter');
 
+const lateOpeningPosition = { ...initial, moveNumber: 30 };
+assert.equal(
+  getMovePreferenceBonus(lateOpeningPosition, rookMove, '四間飛車', 'おまかせ'),
+  0,
+  'opening preferences must stop influencing middlegame positions'
+);
+const cappedPreference = getMovePreferenceBonus(initial, { from: [8, 3], to: [7, 2], promote: false }, 'おまかせ', '穴熊');
+assert.ok(Math.abs(cappedPreference) <= 120, 'opening preference must stay within a modest centipawn range');
+
 console.log('Strategy and castle progress tests passed');
