@@ -31,7 +31,7 @@ function strategyPlan(style: string): Plan | null {
     '四間飛車': () => 5,                       // ４筋
     '三間飛車': () => 6,                       // ３筋
     '中飛車': () => 4,                         // ５筋
-    '向かい飛車': () => 7,                    // ２筋
+    '向かい飛車': side => side === '先手' ? 1 : 7, // 先手８筋・後手２筋
   };
   if (rookFile[style]) {
     const file = rookFile[style];
