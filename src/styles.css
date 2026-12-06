@@ -129,3 +129,10 @@
 .move-animation-piece .piece{width:94%;height:98%;max-width:none;max-height:none;font-size:clamp(12px,4.8cqw,32px);line-height:1}
 .square .best-drop-glyph{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;clip-path:none;color:#34281b;font-family:serif;font-size:clamp(19px,4.8cqw,32px);font-weight:900;line-height:1;text-shadow:0 1px 1px #fff8;pointer-events:none;z-index:3}
 .square .best-drop-glyph.gote{transform:rotate(180deg)}
+
+
+/* v0.19.0: low-overhead board rendering. */
+.shogi-board .square,
+.shogi-board .square .piece,
+.shogi-board .square .piece-cell{transition:none!important;animation:none!important}
+.shogi-board{isolation:auto}
