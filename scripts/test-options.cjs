@@ -20,12 +20,14 @@ assert.deepEqual(result.commands, [
   'setoption name UCI_Elo value 1950',
   'setoption name Skill Level value 8',
   'setoption name Hash value 64',
-  'setoption name Threads value 4',
+  'setoption name Threads value 2',
   'setoption name USI_Style value 振り飛車',
   'setoption name USI_Castle value 美濃囲い',
   'setoption name MultiPV value 8',
 ]);
 assert.equal(result.unsupported.length, 0);
+const lowThread = buildProfileCommands([threads], { level: 'おまかせ', style: 'おまかせ', castle: 'おまかせ' }, 1);
+assert.deepEqual(lowThread.commands, ['setoption name Threads value 1']);
 const absent = buildProfileCommands([], { level: '三段', style: '矢倉', castle: '穴熊' });
 assert.equal(absent.commands.length, 0);
 assert.equal(absent.unsupported.length, 3);
