@@ -226,3 +226,24 @@ export function getMovePreferenceBonus(position: Position, move: Move, style: st
   const centipawnBonus = Math.max(-120, Math.min(120, progress * 2));
   return Math.round(centipawnBonus * openingWeight);
 }
+
+
+/**
+ * Score the whole candidate principal variation, not just its first move.
+ * Early preparation moves receive credit when they lead toward the selected
+ * formation several plies later. Later plies are discounted to avoid overfitting
+ * to speculative engine lines.
+ */
+export function getMoveSequencePreferenceBonus(position: Position, moves: Move[], style: string, castle: string) {
+  if (!moves.length || ((style === 'おまかせ' || style === 'その他') && (castle === 'おまかせ' || castle === 'その他'))) return 0;
+  let current = position;
+  let totalBonus = 0;
+  let discount = 1;
+  for (const move of moves.slice(0, 8)) {
+    const bonus = getMovePreferenceBonus(current, move, style, castle);
+    totalBonus += bonus * discount;
+    current = applyMove(current, move);
+    discount *= 0.72;
+  }
+  return Math.round(Math.max(-180, Math.min(180, totalBonus)));
+}
