@@ -111,7 +111,7 @@ export function buildProfileCommands(options: UsiOption[], profile: EngineProfil
     } else if (!canCompareCandidates) unsupported.push(`囲い ${profile.castle}`);
   }
   if (needsCandidateComparison && canCompareCandidates) {
-    const requested = Math.min(8, multiPvOption!.max ?? 8);
+    const requested = Math.min(4, multiPvOption!.max ?? 4);
     const value = Math.max(multiPvOption!.min ?? 1, requested);
     commands.push(setOption(multiPvOption!, String(value)));
     applied.push('設定した戦法・囲いへの進行を候補比較');
