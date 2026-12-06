@@ -9,7 +9,7 @@ import { getEngineRuntimeAdvice } from './engine/runtimeProfile';
 import { formatScore, type UsiInfo, type UsiBestMove } from './engine/usi';
 import type { UsiOption } from './engine/options';
 import { detectSideFormations, playFormationSound } from './shogi/formation';
-import { getMovePreferenceBonus, getMoveSequencePreferenceBonus } from './shogi/preferences';
+import { getMoveSequencePreferenceBonus } from './shogi/preferences';
 
 const files=['９','８','７','６','５','４','３','２','１']; const ranks=['一','二','三','四','五','六','七','八','九'];
 const levels=['初心者','10級','5級','1級','初段','二段','三段','四段','五段','六段','七段','八段','九段','おまかせ'];
