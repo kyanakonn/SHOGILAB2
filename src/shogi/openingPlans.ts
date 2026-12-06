@@ -57,7 +57,23 @@ function strategyPlan(style: string): Plan | null {
     const liftSquare = (side: Side): Square => [home(side) + 3 * forward(side), initialFile(side)];
     const swingSquare = (side: Side): Square => [home(side) + 3 * forward(side), file(side)];
     const settleSquare = (side: Side): Square => [home(side) + forward(side), file(side)];
-    const rookSteps: Step[] = isRangingRook ? [
+    const genericRangingStep: Step = {
+      label: '飛車を中央側の筋へ振る',
+      square: side => [home(side) + forward(side), 4],
+      kinds: ['飛', '竜'],
+      // Generic 振り飛車 must allow 四間飛車・三間飛車なども選べる。
+      // ４八のような通常の振り先も認め、５筋だけに固定しない。
+      complete: (position, side) => {
+        for (let r = 0; r < 9; r++) for (let col = 2; col <= 6; col++) {
+          const piece = position.board[r][col];
+          const rankDistance = (r - home(side)) * forward(side);
+          if (piece?.side === side && (piece.kind === '飛' || piece.kind === '竜')
+            && col !== initialFile(side) && rankDistance >= 0 && rankDistance <= 3) return true;
+        }
+        return false;
+      },
+    };
+    const rookSteps: Step[] = style === '振り飛車' ? [genericRangingStep] : isRangingRook ? [
       // Typical rook-lift route: ２八→２六→５六→５八 (sente),
       // mirrored for gote.
       rookStep('飛車を浮き飛車の位置へ上げる', liftSquare, [swingSquare, settleSquare]),
@@ -107,7 +123,7 @@ function castlePlan(castle: string): Plan | null {
     '美濃囲い': side => [h(side) + f(side), sideFile(side, 7, 1)],
     '高美濃囲い': side => [h(side) + f(side), sideFile(side, 7, 1)],
     '銀冠': side => [h(side) + 2 * f(side), sideFile(side, 7, 1)],
-    '穴熊': side => [h(side), sideFile(side, 8, 0)],
+    '穴熊': side => [h(side), sideFile(side, 0, 8)],
     // 船囲いは玉を６筋側へ、左美濃は８筋側へ寄せる。
     '船囲い': side => [h(side) + f(side), sideFile(side, 3, 5)],
     '左美濃': side => [h(side) + f(side), sideFile(side, 1, 7)],
@@ -116,7 +132,7 @@ function castlePlan(castle: string): Plan | null {
   if (!king) return null;
   // Anaguma must clear the corner with the lance before the king can enter it.
   const steps: Step[] = castle === '穴熊'
-    ? [target('香を前進させて玉の通路を開ける', side => [h(side) + f(side), sideFile(side, 8, 0)], '香')]
+    ? [target('香を前進させて玉の通路を開ける', side => [h(side) + f(side), sideFile(side, 0, 8)], '香')]
     : [target('玉を指定位置へ移動', king, '王')];
   if (castle === '居玉') return { steps };
   if (castle === '美濃囲い' || castle === '高美濃囲い' || castle === '銀冠') {
@@ -130,11 +146,27 @@ function castlePlan(castle: string): Plan | null {
       steps.push(target('銀冠の上部へ銀を配置', side => [h(side) + 2 * f(side), sideFile(side, 6, 2)], '銀', '全'));
     }
   } else if (castle === '穴熊') {
-    // Sente: 玉1九・金2八/3八・銀3七. Gote is the exact mirror.
-    steps.push(target('玉を穴熊の隅へ移動', king, '王'));
-    steps.push(target('穴熊の金を配置', side => [h(side) + f(side), sideFile(side, 7, 1)], '金', '全'));
-    steps.push(target('穴熊の銀を配置', side => [h(side) + 2 * f(side), sideFile(side, 6, 2)], '銀', '全'));
-    steps.push(target('穴熊の外側を金で補強', side => [h(side) + f(side), sideFile(side, 6, 2)], '金', '全'));
+    // Sente Anaguma: 玉9九, 金8八・7八, 銀7七. Gote is mirrored at 1一.
+    // Reward each king step toward the correct corner so the plan is actionable
+    // before the king reaches the final square.
+    const kingRoute = (side: Side): Square[] => side === '先手'
+      ? [[8,3], [8,2], [8,1], [8,0]]
+      : [[0,5], [0,6], [0,7], [0,8]];
+    for (let index = 0; index < 4; index++) {
+      const stage = index;
+      steps.push({
+        label: `玉を穴熊側へ移動（${index + 1}/4）`,
+        square: side => kingRoute(side)[stage],
+        kinds: ['王'],
+        complete: (position, side) => kingRoute(side).slice(stage).some(([r, col]) => {
+          const piece = position.board[r][col];
+          return piece?.side === side && piece.kind === '王';
+        }),
+      });
+    }
+    steps.push(target('穴熊の金を配置', side => [h(side) + f(side), sideFile(side, 1, 7)], '金', '全'));
+    steps.push(target('穴熊の銀を配置', side => [h(side) + 2 * f(side), sideFile(side, 2, 6)], '銀', '全'));
+    steps.push(target('穴熊の外側を金で補強', side => [h(side) + f(side), sideFile(side, 2, 6)], '金', '全'));
   } else {
     steps.push(target('金を玉の近くへ配置', side => [h(side) + f(side), sideFile(side, 3, 5)], '金', '全'));
     steps.push(target('銀を玉の近くへ配置', side => [h(side) + 2 * f(side), sideFile(side, 2, 6)], '銀', '全'));
