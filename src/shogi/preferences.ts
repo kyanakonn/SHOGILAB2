@@ -39,10 +39,10 @@ function rookScore(position: Position, side: Side, style: string) {
 
   const targetFiles: Record<string, number> = {
     '振り飛車': 4,
-    '四間飛車': side === '先手' ? 5 : 3,
-    '三間飛車': side === '先手' ? 6 : 2,
+    '四間飛車': side === '先手' ? 3 : 5,
+    '三間飛車': side === '先手' ? 2 : 6,
     '中飛車': 4,
-    '向かい飛車': side === '先手' ? 8 : 0,
+    '向かい飛車': side === '先手' ? 1 : 7,
   };
   const target = targetFiles[style];
   if (target === undefined) return 0;
