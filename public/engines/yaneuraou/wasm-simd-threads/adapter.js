@@ -1,4 +1,4 @@
-// SHOGILAB2 adapter for the official YaneuraOu MATERIAL Emscripten build.
+// SHOGILAB2 adapter for the official YaneuraOu NNUE Emscripten build.
 // The engine itself runs in a classic Worker so Emscripten can use importScripts
 // for its pthread workers. USI output is forwarded verbatim from the real engine.
 const scope = self;
@@ -7,7 +7,7 @@ scope.SHOGILAB2_USI = {
   create() {
     const worker = new Worker(new URL('./bootstrap.js', import.meta.url), {
       type: 'classic',
-      name: 'shogilab2-yaneuraou-material',
+      name: 'shogilab2-yaneuraou-nnue',
     });
 
     let output = () => {};
