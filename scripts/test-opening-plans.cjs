@@ -71,6 +71,13 @@ for (const [castle, targets] of Object.entries(kingTargets)) {
 }
 
 
+// moveNumber is a ply counter: strategy guidance must still work around move 23.
+const lateOpeningPosition = { ...position, moveNumber: 45 };
+const lateOpeningLanceMove = { from: [8,8], to: [7,8], promote: false };
+assert.equal(legalMoves(lateOpeningPosition).some(m => m.from?.[0] === 8 && m.from?.[1] === 8 && m.to[0] === 7 && m.to[1] === 8), true);
+assert.ok(getOpeningPlanSequenceBonus(lateOpeningPosition, [lateOpeningLanceMove], 'おまかせ', '穴熊') > 0,
+  'opening guidance must remain active beyond 30 plies so anaguma can be completed');
+
 // Anaguma: the corner lance must move before the king can occupy the corner.
 for (const side of ['先手','後手']) {
   const kingFrom = side === '先手' ? [8,4] : [0,4];
