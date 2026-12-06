@@ -24,11 +24,12 @@ function movedPiece(position, side, kind, from, to) {
 for (const side of ['先手','後手']) {
   const rookFrom = side === '先手' ? [7,7] : [1,1];
   const rookRow = side === '先手' ? 7 : 1;
-  for (const [style, file] of [['居飛車', side === '先手' ? 7 : 1], ['振り飛車',4], ['四間飛車',5], ['三間飛車',6], ['中飛車',4], ['向かい飛車',7]]) {
+  for (const [style, file] of [['居飛車', side === '先手' ? 7 : 1], ['振り飛車',4], ['四間飛車',5], ['三間飛車',6], ['中飛車',4], ['向かい飛車', side === '先手' ? 1 : 7]]) {
     const before = getOpeningPlanScore(position, side, style, 'おまかせ');
     const placed = movedPiece(position, side, '飛', rookFrom, [rookRow,file]);
     const after = getOpeningPlanScore(placed, side, style, 'おまかせ');
-    assert.ok(after > before, `${side} ${style}: rook on target file must improve plan score (${before} -> ${after})`);
+    if (style === '居飛車') assert.equal(after, before, `${side} ${style}: starting rook is already on its target file`);
+    else assert.ok(after > before, `${side} ${style}: rook on target file must improve plan score (${before} -> ${after})`);
   }
 }
 
