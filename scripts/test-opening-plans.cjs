@@ -46,8 +46,8 @@ for (const side of ['先手','後手']) {
   const swung = movedPiece(lifted, side, '飛', [home + 3 * forward, initialFile], [home + 3 * forward, targetFile]);
   const settled = movedPiece(swung, side, '飛', [home + 3 * forward, targetFile], [home + forward, targetFile]);
   assert.ok(getOpeningPlanScore(lifted, side, '四間飛車', 'おまかせ') > baseline, side + ' rook lift must progress the ranging-rook plan');
-  assert.ok(getOpeningPlanScore(swung, side, '四間飛車', 'おまかせ') > getOpeningPlanScore(lifted, side, '振り飛車', 'おまかせ'), side + ' rook swing must progress the plan');
-  assert.ok(getOpeningPlanScore(settled, side, '四間飛車', 'おまかせ') > getOpeningPlanScore(swung, side, '振り飛車', 'おまかせ'), side + ' rook settling must progress the plan');
+  assert.ok(getOpeningPlanScore(swung, side, '四間飛車', 'おまかせ') > getOpeningPlanScore(lifted, side, '四間飛車', 'おまかせ'), side + ' rook swing must progress the plan');
+  assert.ok(getOpeningPlanScore(settled, side, '四間飛車', 'おまかせ') > getOpeningPlanScore(swung, side, '四間飛車', 'おまかせ'), side + ' rook settling must progress the plan');
 }
 
 // Generic 振り飛車 accepts a sensible ４筋 rook swing instead of forcing 中飛車.
@@ -89,16 +89,16 @@ for (const [castle, targets] of Object.entries(kingTargets)) {
 
 // moveNumber is a ply counter: strategy guidance must still work around move 23.
 const lateOpeningPosition = { ...position, moveNumber: 45 };
-const lateOpeningLanceMove = { from: [8,8], to: [7,8], promote: false };
-assert.equal(legalMoves(lateOpeningPosition).some(m => m.from?.[0] === 8 && m.from?.[1] === 8 && m.to[0] === 7 && m.to[1] === 8), true);
+const lateOpeningLanceMove = { from: [8,0], to: [7,0], promote: false };
+assert.equal(legalMoves(lateOpeningPosition).some(m => m.from?.[0] === 8 && m.from?.[1] === 0 && m.to[0] === 7 && m.to[1] === 0), true);
 assert.ok(getOpeningPlanSequenceBonus(lateOpeningPosition, [lateOpeningLanceMove], 'おまかせ', '穴熊') > 0,
   'opening guidance must remain active beyond 30 plies so anaguma can be completed');
 
 // Anaguma: the corner lance must move before the king can occupy the corner.
 for (const side of ['先手','後手']) {
   const kingFrom = side === '先手' ? [8,4] : [0,4];
-  const lanceFrom = side === '先手' ? [8,8] : [0,0];
-  const lanceTo = side === '先手' ? [7,8] : [1,0];
+  const lanceFrom = side === '先手' ? [8,0] : [0,8];
+  const lanceTo = side === '先手' ? [7,0] : [1,8];
   const kingTo = side === '先手' ? [8,0] : [0,8];
   const before = getOpeningPlanScore(position, side, 'おまかせ', '穴熊');
   const cleared = movedPiece(position, side, '香', lanceFrom, lanceTo);
