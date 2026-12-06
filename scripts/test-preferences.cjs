@@ -28,8 +28,10 @@ assert.ok(getMovePreferenceBonus(gotePosition, goteMinoMove, 'おまかせ', '�
 
 const anagumaSetup = getMovePreferenceBonus(initial, { from: [8, 3], to: [7, 2], promote: false }, 'おまかせ', '穴熊');
 assert.ok(anagumaSetup > 0, 'Anaguma must reward vacating the king route with the gold');
-const anagumaSilverClear = getMovePreferenceBonus(initial, { from: [8, 1], to: [7, 1], promote: false }, 'おまかせ', '穴熊');
+const anagumaSilverClear = getMovePreferenceBonus(initial, { from: [8, 2], to: [7, 3], promote: false }, 'おまかせ', '穴熊');
 assert.ok(anagumaSilverClear > 0, 'Anaguma must reward clearing the silver from the king route');
+const anagumaKnightClear = getMovePreferenceBonus(initial, { from: [8, 1], to: [6, 0], promote: false }, 'おまかせ', '穴熊');
+assert.ok(anagumaKnightClear > 0, 'Anaguma must reward clearing the knight from the king route');
 const anagumaLanceMove = getMovePreferenceBonus(initial, { from: [8, 0], to: [7, 0], promote: false }, 'おまかせ', '穴熊');
 assert.ok(anagumaLanceMove > 0, 'Anaguma must reward moving the corner lance so the king can enter');
 
