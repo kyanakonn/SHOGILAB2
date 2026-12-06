@@ -1,0 +1,147 @@
+import type { Move, Position, Side } from './types';
+import { applyMove, legalMoves } from './rules';
+
+type Square = [number, number];
+type Step = { label: string; square: (side: Side) => Square; kinds: string[] };
+type Plan = { steps: Step[] };
+
+const home = (side: Side) => side === '先手' ? 8 : 0;
+const forward = (side: Side) => side === '先手' ? -1 : 1;
+const near = (position: Position, side: Side, square: Square, kinds: string[]) => {
+  let best = 99;
+  for (let r = Math.max(0, square[0] - 2); r <= Math.min(8, square[0] + 2); r++) {
+    for (let c = Math.max(0, square[1] - 2); c <= Math.min(8, square[1] + 2); c++) {
+      const piece = position.board[r][c];
+      if (piece?.side === side && kinds.includes(piece.kind)) {
+        best = Math.min(best, Math.abs(r - square[0]) + Math.abs(c - square[1]));
+      }
+    }
+  }
+  return best;
+};
+const target = (label: string, square: (side: Side) => Square, ...kinds: string[]): Step => ({ label, square, kinds });
+
+function strategyPlan(style: string): Plan | null {
+  const rookFile: Record<string, (side: Side) => number> = {
+    '居飛車': side => side === '先手' ? 7 : 1,
+    '振り飛車': () => 4,
+    '四間飛車': side => side === '先手' ? 3 : 5,
+    '三間飛車': side => side === '先手' ? 2 : 6,
+    '中飛車': () => 4,
+    '向かい飛車': side => side === '先手' ? 1 : 7,
+  };
+  if (rookFile[style]) {
+    const file = rookFile[style];
+    return { steps: [
+      target('飛車の配置', side => [home(side) + forward(side), file(side)], '飛', '竜'),
+      target('銀の前進', side => [home(side) + forward(side), side === '先手' ? 5 : 3], '銀', '全'),
+      target('金の整備', side => [home(side) + forward(side), side === '先手' ? 6 : 2], '金', '全'),
+      target('角の展開', side => [home(side) + (side === '先手' ? -2 : 2), side === '先手' ? 6 : 2], '角', '馬'),
+    ] };
+  }
+  if (style === '矢倉') return { steps: [
+    target('銀を７七・３三方面へ', side => [home(side) + 2 * forward(side), side === '先手' ? 2 : 6], '銀', '全'),
+    target('金を玉側へ配置', side => [home(side) + forward(side), side === '先手' ? 3 : 5], '金', '全'),
+    target('玉を矢倉位置へ移動', side => [home(side) + forward(side), side === '先手' ? 2 : 6], '王'),
+  ] };
+  if (style === '角換わり') return { steps: [
+    target('角交換を成立', side => [home(side), 4], '王'),
+    target('右銀を前進', side => [home(side) + 2 * forward(side), side === '先手' ? 5 : 3], '銀', '全'),
+    target('左銀を整備', side => [home(side) + 2 * forward(side), side === '先手' ? 3 : 5], '銀', '全'),
+  ] };
+  if (style === '相掛かり') return { steps: [
+    target('飛車先の歩を前進', side => [home(side) + (side === '先手' ? -3 : 3), side === '先手' ? 7 : 1], '歩', 'と'),
+    target('中央の歩を前進', side => [home(side) + (side === '先手' ? -2 : 2), 4], '歩', 'と'),
+    target('銀を中央へ展開', side => [home(side) + 2 * forward(side), side === '先手' ? 5 : 3], '銀', '全'),
+  ] };
+  if (style === '雁木') return { steps: [
+    target('左銀を雁木位置へ', side => [home(side) + forward(side), side === '先手' ? 5 : 3], '銀', '全'),
+    target('金を中央に配置', side => [home(side), side === '先手' ? 5 : 3], '金', '全'),
+    target('右銀を整備', side => [home(side) + 2 * forward(side), side === '先手' ? 3 : 5], '銀', '全'),
+  ] };
+  return null;
+}
+
+function castlePlan(castle: string): Plan | null {
+  const sideFile = (side: Side, sente: number, gote: number) => side === '先手' ? sente : gote;
+  const f = forward;
+  const h = home;
+  const kingTargets: Record<string, (side: Side) => Square> = {
+    '居玉': side => [h(side), 4],
+    '矢倉囲い': side => [h(side) + f(side), sideFile(side, 2, 6)],
+    '美濃囲い': side => [h(side) + f(side), sideFile(side, 1, 7)],
+    '高美濃囲い': side => [h(side) + f(side), sideFile(side, 1, 7)],
+    '銀冠': side => [h(side) + 2 * f(side), sideFile(side, 1, 7)],
+    '穴熊': side => [h(side), sideFile(side, 0, 8)],
+    '船囲い': side => [h(side) + f(side), sideFile(side, 7, 1)],
+    '左美濃': side => [h(side) + f(side), 3],
+  };
+  const king = kingTargets[castle];
+  if (!king) return null;
+  const steps: Step[] = [target('玉を指定位置へ移動', king, '王')];
+  if (castle === '美濃囲い' || castle === '高美濃囲い' || castle === '銀冠') {
+    steps.push(target('金を玉の前に配置', side => [h(side) + f(side), sideFile(side, 2, 6)], '金', '全'));
+    steps.push(target('銀を玉の上部へ配置', side => [h(side) + 2 * f(side), sideFile(side, 1, 7)], '銀', '全'));
+    if (castle !== '美濃囲い') steps.push(target('上部の金銀を補強', side => [h(side) + 2 * f(side), sideFile(side, 2, 6)], '金', '全', '銀'));
+  } else if (castle === '穴熊') {
+    steps.push(target('角の香を残して玉の通路を開ける', side => [h(side) + f(side), sideFile(side, 0, 8)], '香'));
+    steps.push(target('穴熊の金を配置', side => [h(side) + f(side), sideFile(side, 1, 7)], '金', '全'));
+    steps.push(target('穴熊の銀を配置', side => [h(side) + 2 * f(side), sideFile(side, 1, 7)], '銀', '全'));
+  } else {
+    steps.push(target('金を玉の近くへ配置', side => [h(side) + f(side), sideFile(side, 3, 5)], '金', '全'));
+    steps.push(target('銀を玉の近くへ配置', side => [h(side) + 2 * f(side), sideFile(side, 2, 6)], '銀', '全'));
+  }
+  return { steps };
+}
+
+function scorePlan(position: Position, side: Side, plan: Plan | null): number {
+  if (!plan) return 0;
+  let score = 0;
+  let previousComplete = true;
+  for (let index = 0; index < plan.steps.length; index++) {
+    const step = plan.steps[index];
+    const distance = near(position, side, step.square(side), step.kinds);
+    const complete = distance === 0;
+    // Later milestones receive full weight only after the earlier stage is met.
+    const stageWeight = previousComplete ? 1 : 0.28;
+    score += (complete ? 100 : Math.max(0, 42 - distance * 14)) * stageWeight;
+    previousComplete = previousComplete && complete;
+  }
+  return score;
+}
+
+/** Ordered, side-aware opening-plan progress. */
+export function getOpeningPlanScore(position: Position, side: Side, style: string, castle: string): number {
+  const styleScore = style === 'おまかせ' || style === 'その他' ? 0 : scorePlan(position, side, strategyPlan(style));
+  const castleScore = castle === 'おまかせ' || castle === 'その他' ? 0 : scorePlan(position, side, castlePlan(castle));
+  return styleScore + castleScore;
+}
+
+/**
+ * Compare legal PVs by the progress they make through the selected ordered plans.
+ * Every replayed move is checked against the local rules before it is applied.
+ */
+export function getOpeningPlanSequenceBonus(position: Position, moves: Move[], style: string, castle: string): number {
+  if (!moves.length || position.moveNumber >= 30) return 0;
+  let current = position;
+  let accumulated = 0;
+  let ownIndex = 0;
+  for (const move of moves.slice(0, 20)) {
+    if (!legalMoves(current).some(candidate =>
+      candidate.to[0] === move.to[0] && candidate.to[1] === move.to[1]
+      && candidate.promote === move.promote && candidate.drop === move.drop
+      && ((!candidate.from && !move.from) || (!!candidate.from && !!move.from
+        && candidate.from[0] === move.from[0] && candidate.from[1] === move.from[1]))
+    )) break;
+    const movingSide = current.turn;
+    const before = movingSide === position.turn ? getOpeningPlanScore(current, position.turn, style, castle) : 0;
+    current = applyMove(current, move);
+    if (movingSide === position.turn) {
+      const after = getOpeningPlanScore(current, position.turn, style, castle);
+      accumulated += (after - before) * Math.pow(0.76, ownIndex);
+      ownIndex++;
+    }
+  }
+  const fade = position.moveNumber <= 12 ? 1 : Math.max(0, (30 - position.moveNumber) / 18);
+  return Math.round(Math.max(-520, Math.min(520, accumulated * 1.8 * fade)));
+}
