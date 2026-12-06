@@ -1,60 +1,71 @@
 # YaneuraOu WebAssembly integration
 
-## Successful upstream build
+## Current engine and NNUE migration
 
-The manual workflow `.github/workflows/engine-wasm.yml` builds the official
-YaneuraOu MATERIAL target from upstream commit
-`96f9f52195f579e352defbc207e35082fc13f718` using
-`emscripten/emsdk:3.1.43`.
+The currently checked-in browser binary was originally built as the official
+YaneuraOu MATERIAL target. MATERIAL is material-only evaluation and is not
+representative of normal tournament engine strength.
 
-The successful GitHub Actions run
-`47466043729` passed both:
-- the official MATERIAL WebAssembly compilation; and
-- the upstream `wasm_thread_smoke.js` test, which receives real `usiok`,
-  `readyok`, and `bestmove` responses and changes the thread count before
-  running a second search.
+The next build target is the official **NNUE HalfKP** edition from the same
+pinned upstream source. The upstream build script's `halfkp` package embeds
+the Suisho5 2021-11-23 HalfKP network from:
+
+`https://github.com/mizar/YaneuraOu/releases/download/resource/suisho5_20211123.halfkp.nnue.cpp.gz`
+
+The manual/automatic workflow `.github/workflows/engine-wasm.yml` now:
+- builds `node tools/build/wasm_build.js halfkp` with Emscripten;
+- runs the upstream real-USI and pthread smoke test;
+- installs the generated NNUE JS, worker and WASM files into the existing
+  browser engine directory;
+- runs the app test suite, production build and Playwright browser test against
+  the actual NNUE engine;
+- commits generated engine assets only after those checks pass.
+
+The workflow runs manually or when its own build configuration, NNUE adapter,
+bootstrap, or this document changes on `main`. A successful workflow will
+replace the MATERIAL runtime assets and push the generated binary files.
 
 ## Browser adapter
 
-The generated Emscripten module exposes `addMessageListener`,
-`removeMessageListener`, `postMessage`, and `terminate`. The upstream
-module uses a pthread worker that loads the main generated JavaScript using
-`importScripts()`. Therefore SHOGILAB2 uses two Worker layers:
+The engine bridge is implemented as two Worker layers:
 
-1. `engine.worker.ts` (module Worker) loads the profile adapter.
+1. `engine.worker.ts` loads the profile adapter.
 2. `adapter.js` starts `bootstrap.js` as a classic Worker.
-3. The classic Worker loads the generated Emscripten module and its pthread
-   worker, fetches the matching WASM binary, and forwards real USI stdout.
+3. The classic Worker loads the generated Emscripten module and pthread worker,
+   fetches the matching WASM binary, and forwards real USI stdout.
 
-The adapter never fabricates protocol responses. It waits for the actual
-engine to emit `usiok` and `readyok` through the existing USI state machine.
+The adapter does not fabricate USI protocol responses. It waits for the real
+engine to emit `usiok`, `readyok`, and `bestmove`.
 
-## Current runtime limitation
-
-The first integrated artifact is the SIMD + pthread profile only:
-`wasm-simd-threads`. It requires:
+The NNUE browser profile requires:
 - WebAssembly SIMD;
 - SharedArrayBuffer;
 - `crossOriginIsolated === true`, enabled by the configured COOP/COEP headers.
 
-Baseline and SIMD single-thread builds have not yet been produced. Those
-profiles must not be pointed at this pthread binary. Browsers that do not
-meet the threaded requirements will show an explicit unsupported/missing
-profile error rather than attempting an incompatible binary.
+Baseline and SIMD single-thread builds have not yet been produced. Browsers
+without the threaded requirements will continue to show an explicit
+unsupported/missing-profile error rather than trying an incompatible binary.
 
-## Evaluation strength
+## Strength settings
 
-This is the upstream MATERIAL evaluation (material-only). It verifies the
-browser integration and real USI pipeline, but it is not the requested final
-NNUE playing strength. NNUE weights must be selected separately after
-checking their architecture, provenance, and redistribution terms.
+The NNUE build advertises Stockfish-compatible `UCI_LimitStrength`,
+`UCI_Elo`, and `Skill Level` controls. SHOGILAB2 maps its displayed levels
+to these controls as approximate difficulty settings. The Elo numbers are
+not certified shogi-dan ratings; actual playing strength must be calibrated
+with match testing before claiming a dan equivalence.
 
-## Browser verification
+## Provenance and license
 
-The manual WASM workflow now runs a Playwright Chromium end-to-end test against the production Vite build. It serves the app with the same COOP/COEP isolation headers as Vercel, verifies SharedArrayBuffer, loads the real adapter/bootstrap/WASM/pthread assets, waits for a legal engine recommendation, then disconnects and reconnects to verify the lifecycle. This checks the actual browser Worker pipeline rather than only the Node smoke test.
+The upstream source is pinned to commit
+`96f9f52195f579e352defbc207e35082fc13f718` in
+`https://github.com/yaneurao/YaneuraOu`. The build uses
+`emscripten/emsdk:3.1.43`. YaneuraOu is GPL-3.0; the generated asset folder
+includes the upstream license and corresponding-source reference.
 
 ## Verification still required
 
-- Actual deployment through Vercel and testing on the deployed origin.
-- Desktop Safari/Chrome and iPad/iOS Safari.
-- A compatible NNUE evaluation build for the final engine.
+- NNUE compilation, upstream smoke test and Playwright browser test must pass.
+- Verify actual deployment through Vercel and test the deployed origin.
+- Test desktop Safari/Chrome and iPad/iOS Safari.
+- Calibrate the displayed rank levels with shogi match results rather than
+  assuming Stockfish-compatible Elo values equal shogi ranks.
