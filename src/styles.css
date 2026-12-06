@@ -122,3 +122,10 @@
 .hand-piece small{font-size:10px}
 @media(max-width:700px){.dan-time-estimate{margin-left:5px;padding:3px 5px;font-size:8px}.dan-time-estimate b{font-size:9px}.hand-piece{min-width:34px;min-height:34px;padding:4px 6px}.hand-piece>span{font-size:19px}}
 @media(max-width:560px){.dan-time-estimate{gap:3px;margin-left:3px;padding:3px 4px;font-size:7px}.dan-time-estimate b{font-size:8px}.hand-piece{min-width:32px;min-height:32px;padding:3px 5px}}
+
+/* v0.18.0: full-size static pieces and text-only, correctly oriented drop hints. */
+.shogi-board .square>.piece-cell{display:grid;width:100%;height:100%;place-items:center;min-width:0;min-height:0}
+.shogi-board .square>.piece-cell>.piece,
+.move-animation-piece .piece{width:94%;height:98%;max-width:none;max-height:none;font-size:clamp(12px,4.8cqw,32px);line-height:1}
+.square .best-drop-glyph{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;clip-path:none;color:#34281b;font-family:serif;font-size:clamp(19px,4.8cqw,32px);font-weight:900;line-height:1;text-shadow:0 1px 1px #fff8;pointer-events:none;z-index:3}
+.square .best-drop-glyph.gote{transform:rotate(180deg)}
