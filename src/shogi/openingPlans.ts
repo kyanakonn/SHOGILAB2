@@ -35,8 +35,20 @@ function strategyPlan(style: string): Plan | null {
   };
   if (rookFile[style]) {
     const file = rookFile[style];
+    const initialFile = side => side === '先手' ? 7 : 1;
+    const isRangingRook = style !== '居飛車';
+    const rookSteps: Step[] = isRangingRook ? [
+      // Typical rook-lift route: ２八→２六→５六→５八 (sente),
+      // mirrored for gote. The old target used the king's home rank,
+      // which made the desired rook square occupied and therefore impossible.
+      target('飛車を浮き飛車の位置へ上げる', side => [home(side) + 3 * forward(side), initialFile(side)], '飛', '竜'),
+      target('飛車を指定筋へ振る', side => [home(side) + 3 * forward(side), file(side)], '飛', '竜'),
+      target('飛車を自陣側へ引き付ける', side => [home(side) + forward(side), file(side)], '飛', '竜'),
+    ] : [
+      target('飛車を居飛車の位置に保つ', side => [home(side) + forward(side), file(side)], '飛', '竜'),
+    ];
     return { steps: [
-      target('飛車を指定筋へ配置', side => [home(side), file(side)], '飛', '竜'),
+      ...rookSteps,
       target('銀を中央側へ展開', side => [home(side) + 2 * forward(side), side === '先手' ? 3 : 5], '銀', '全'),
       target('金を銀の後ろへ整備', side => [home(side) + forward(side), side === '先手' ? 3 : 5], '金', '全'),
       target('角を斜め前へ展開', side => [home(side) + (side === '先手' ? -3 : 3), side === '先手' ? 3 : 5], '角', '馬'),
@@ -76,7 +88,7 @@ function castlePlan(castle: string): Plan | null {
     '美濃囲い': side => [h(side) + f(side), sideFile(side, 7, 1)],
     '高美濃囲い': side => [h(side) + f(side), sideFile(side, 7, 1)],
     '銀冠': side => [h(side) + 2 * f(side), sideFile(side, 7, 1)],
-    '穴熊': side => [h(side), sideFile(side, 0, 8)],
+    '穴熊': side => [h(side), sideFile(side, 8, 0)],
     // 船囲いは玉を６筋側へ、左美濃は８筋側へ寄せる。
     '船囲い': side => [h(side) + f(side), sideFile(side, 3, 5)],
     '左美濃': side => [h(side) + f(side), sideFile(side, 1, 7)],
@@ -96,9 +108,11 @@ function castlePlan(castle: string): Plan | null {
       steps.push(target('銀冠の上部へ銀を配置', side => [h(side) + 2 * f(side), sideFile(side, 6, 2)], '銀', '全'));
     }
   } else if (castle === '穴熊') {
-    steps.push(target('香を前進させて玉の通路を開ける', side => [h(side) + f(side), sideFile(side, 0, 8)], '香'));
-    steps.push(target('穴熊の金を配置', side => [h(side) + f(side), sideFile(side, 1, 7)], '金', '全'));
-    steps.push(target('穴熊の銀を配置', side => [h(side) + f(side), sideFile(side, 2, 6)], '銀', '全'));
+    // Sente: 玉1九・金2八/3八・銀3七. Gote is the exact mirror.
+    steps.push(target('香を前進させて玉の通路を開ける', side => [h(side) + f(side), sideFile(side, 8, 0)], '香'));
+    steps.push(target('穴熊の金を配置', side => [h(side) + f(side), sideFile(side, 7, 1)], '金', '全'));
+    steps.push(target('穴熊の銀を配置', side => [h(side) + 2 * f(side), sideFile(side, 6, 2)], '銀', '全'));
+    steps.push(target('穴熊の外側を金で補強', side => [h(side) + f(side), sideFile(side, 6, 2)], '金', '全'));
   } else {
     steps.push(target('金を玉の近くへ配置', side => [h(side) + f(side), sideFile(side, 3, 5)], '金', '全'));
     steps.push(target('銀を玉の近くへ配置', side => [h(side) + 2 * f(side), sideFile(side, 2, 6)], '銀', '全'));
