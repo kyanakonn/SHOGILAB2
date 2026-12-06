@@ -67,3 +67,40 @@ export function playFormationSound(): void {
     // Sound is optional; formation labels still appear when audio is unavailable.
   }
 }
+
+
+/** A short two-tone electronic alarm played when the game reaches checkmate. */
+export function playCheckmateSiren(): void {
+  try {
+    const AudioContextClass = window.AudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    const master = context.createGain();
+    master.gain.setValueAtTime(0.0001, context.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.16, context.currentTime + 0.025);
+    master.connect(context.destination);
+
+    // Alternating rising/falling tones create a compact mechanical "puu-puu" siren.
+    const pulseMs = 220;
+    for (let i = 0; i < 4; i++) {
+      const start = context.currentTime + i * (pulseMs / 1000);
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      oscillator.type = 'square';
+      oscillator.frequency.setValueAtTime(i % 2 === 0 ? 720 : 980, start);
+      oscillator.frequency.linearRampToValueAtTime(i % 2 === 0 ? 980 : 720, start + 0.18);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(0.75, start + 0.018);
+      envelope.gain.setValueAtTime(0.75, start + 0.16);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
+      oscillator.connect(envelope);
+      envelope.connect(master);
+      oscillator.start(start);
+      oscillator.stop(start + 0.21);
+    }
+    void context.resume();
+    window.setTimeout(() => { void context.close(); }, 1200);
+  } catch {
+    // The game result remains available even if browser audio is unavailable.
+  }
+}
