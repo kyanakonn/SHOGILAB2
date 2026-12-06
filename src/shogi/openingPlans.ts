@@ -2,7 +2,7 @@ import type { Move, Position, Side } from './types';
 import { applyMove, legalMoves } from './rules';
 
 type Square = [number, number];
-type Step = { label: string; square: (side: Side) => Square; kinds: string[] };
+type Step = { label: string; square: (side: Side) => Square; kinds: string[]; complete?: (position: Position, side: Side) => boolean };
 type Plan = { steps: Step[] };
 
 const home = (side: Side) => side === '先手' ? 8 : 0;
@@ -20,6 +20,7 @@ const near = (position: Position, side: Side, square: Square, kinds: string[]) =
   return best;
 };
 const target = (label: string, square: (side: Side) => Square, ...kinds: string[]): Step => ({ label, square, kinds });
+const condition = (label: string, complete: (position: Position, side: Side) => boolean): Step => ({ label, square: () => [4, 4], kinds: [], complete });
 
 function strategyPlan(style: string): Plan | null {
   const rookFile: Record<string, (side: Side) => number> = {
@@ -45,7 +46,7 @@ function strategyPlan(style: string): Plan | null {
     target('玉を矢倉位置へ移動', side => [home(side) + forward(side), side === '先手' ? 2 : 6], '王'),
   ] };
   if (style === '角換わり') return { steps: [
-    target('角交換を成立', side => [home(side), 4], '王'),
+    condition('双方の角を持ち駒にする', (position, side) => position.hands[side].角 > 0 && position.hands[side === '先手' ? '後手' : '先手'].角 > 0),
     target('右銀を前進', side => [home(side) + 2 * forward(side), side === '先手' ? 5 : 3], '銀', '全'),
     target('左銀を整備', side => [home(side) + 2 * forward(side), side === '先手' ? 3 : 5], '銀', '全'),
   ] };
@@ -101,7 +102,7 @@ function scorePlan(position: Position, side: Side, plan: Plan | null): number {
   for (let index = 0; index < plan.steps.length; index++) {
     const step = plan.steps[index];
     const distance = near(position, side, step.square(side), step.kinds);
-    const complete = distance === 0;
+    const complete = step.complete ? step.complete(position, side) : distance === 0;
     // Later milestones receive full weight only after the earlier stage is met.
     const stageWeight = previousComplete ? 1 : 0.28;
     score += (complete ? 100 : Math.max(0, 42 - distance * 14)) * stageWeight;
@@ -126,13 +127,18 @@ export function getOpeningPlanSequenceBonus(position: Position, moves: Move[], s
   let current = position;
   let accumulated = 0;
   let ownIndex = 0;
+  const first = moves[0];
+  const firstIsLegal = legalMoves(position).some(candidate =>
+    candidate.to[0] === first.to[0] && candidate.to[1] === first.to[1]
+    && candidate.promote === first.promote && candidate.drop === first.drop
+    && ((!candidate.from && !first.from) || (!!candidate.from && !!first.from
+      && candidate.from[0] === first.from[0] && candidate.from[1] === first.from[1]))
+  );
+  if (!firstIsLegal) return 0;
+  // App.tsx parses every PV ply with parseLegalUsiMove before passing it here.
+  // Validate the root once more as a defensive boundary, then avoid regenerating
+  // all legal moves for every ply (important on slower mobile devices).
   for (const move of moves.slice(0, 20)) {
-    if (!legalMoves(current).some(candidate =>
-      candidate.to[0] === move.to[0] && candidate.to[1] === move.to[1]
-      && candidate.promote === move.promote && candidate.drop === move.drop
-      && ((!candidate.from && !move.from) || (!!candidate.from && !!move.from
-        && candidate.from[0] === move.from[0] && candidate.from[1] === move.from[1]))
-    )) break;
     const movingSide = current.turn;
     const before = movingSide === position.turn ? getOpeningPlanScore(current, position.turn, style, castle) : 0;
     current = applyMove(current, move);
