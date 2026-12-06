@@ -32,7 +32,7 @@ const absent = buildProfileCommands([], { level: '三段', style: '矢倉', cast
 assert.equal(absent.commands.length, 0);
 assert.equal(absent.unsupported.length, 3);
 const fallback = buildProfileCommands([multiPv, skill], { level: '四段', style: '四間飛車', castle: '美濃囲い' });
-assert.deepEqual(fallback.commands, ['setoption name Skill Level value 14', 'setoption name MultiPV value 4']);
+assert.deepEqual(fallback.commands, ['setoption name Skill Level value 14', 'setoption name MultiPV value 8']);
 assert.deepEqual(fallback.applied, ['棋力調整 四段（Skill Level 14）', '設定した戦法・囲いへの進行を候補比較']);
 assert.equal(fallback.unsupported.length, 0);
 const oneLine = buildProfileCommands([parseUsiOption('option name MultiPV type spin default 1 min 1 max 1'), skill], { level: '四段', style: '四間飛車', castle: '美濃囲い' });
