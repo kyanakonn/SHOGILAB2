@@ -32,7 +32,7 @@ assert.deepEqual(fallback.commands, ['setoption name MultiPV value 5']);
 assert.deepEqual(fallback.applied, ['設定した戦法・囲いへの進行を候補比較']);
 assert.equal(fallback.unsupported.length, 0);
 const oneLine = buildProfileCommands([parseUsiOption('option name MultiPV type spin default 1 min 1 max 1')], { level: '四段', style: '四間飛車', castle: '美濃囲い' });
-assert.deepEqual(oneLine.commands, []);
+assert.deepEqual(oneLine.commands, ['setoption name MultiPV value 1']);
 assert.deepEqual(oneLine.unsupported, ['戦法 四間飛車', '囲い 美濃囲い']);
 const nineDan = buildProfileCommands([limit, elo], { level: '九段', style: 'おまかせ', castle: 'おまかせ' });
 assert.deepEqual(nineDan.commands, ['setoption name USI_LimitStrength value true', 'setoption name USI_Elo value 4000']);
