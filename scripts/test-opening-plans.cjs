@@ -37,17 +37,27 @@ for (const side of ['先手','後手']) {
  // never the king's home rank (which is occupied by the king).
 for (const side of ['先手','後手']) {
   const initialFile = side === '先手' ? 7 : 1;
-  const targetFile = 4;
+  const targetFile = 5;
   const forward = side === '先手' ? -1 : 1;
   const home = side === '先手' ? 8 : 0;
   const rookFrom = side === '先手' ? [7,7] : [1,1];
-  const baseline = getOpeningPlanScore(position, side, '振り飛車', 'おまかせ');
+  const baseline = getOpeningPlanScore(position, side, '四間飛車', 'おまかせ');
   const lifted = movedPiece(position, side, '飛', rookFrom, [home + 3 * forward, initialFile]);
   const swung = movedPiece(lifted, side, '飛', [home + 3 * forward, initialFile], [home + 3 * forward, targetFile]);
   const settled = movedPiece(swung, side, '飛', [home + 3 * forward, targetFile], [home + forward, targetFile]);
-  assert.ok(getOpeningPlanScore(lifted, side, '振り飛車', 'おまかせ') > baseline, side + ' rook lift must progress the ranging-rook plan');
-  assert.ok(getOpeningPlanScore(swung, side, '振り飛車', 'おまかせ') > getOpeningPlanScore(lifted, side, '振り飛車', 'おまかせ'), side + ' rook swing must progress the plan');
-  assert.ok(getOpeningPlanScore(settled, side, '振り飛車', 'おまかせ') > getOpeningPlanScore(swung, side, '振り飛車', 'おまかせ'), side + ' rook settling must progress the plan');
+  assert.ok(getOpeningPlanScore(lifted, side, '四間飛車', 'おまかせ') > baseline, side + ' rook lift must progress the ranging-rook plan');
+  assert.ok(getOpeningPlanScore(swung, side, '四間飛車', 'おまかせ') > getOpeningPlanScore(lifted, side, '振り飛車', 'おまかせ'), side + ' rook swing must progress the plan');
+  assert.ok(getOpeningPlanScore(settled, side, '四間飛車', 'おまかせ') > getOpeningPlanScore(swung, side, '振り飛車', 'おまかせ'), side + ' rook settling must progress the plan');
+}
+
+// Generic 振り飛車 accepts a sensible ４筋 rook swing instead of forcing 中飛車.
+for (const side of ['先手','後手']) {
+  const from = side === '先手' ? [7,7] : [1,1];
+  const to = side === '先手' ? [7,5] : [1,3];
+  const moved = movedPiece(position, side, '飛', from, to);
+  assert.ok(getOpeningPlanScore(moved, side, '振り飛車', 'おまかせ')
+    > getOpeningPlanScore(position, side, '振り飛車', 'おまかせ'),
+    side + ' generic ranging rook should accept a ４筋 swing');
 }
 
 // King target squares are tested for both sides to catch mirrored-coordinate errors.
@@ -56,7 +66,7 @@ const kingTargets = {
   '美濃囲い': [[7,7],[1,1]],
   '高美濃囲い': [[7,7],[1,1]],
   '銀冠': [[6,7],[2,1]],
-  '穴熊': [[8,8],[0,0]],
+  '穴熊': [[8,0],[0,8]],
   '船囲い': [[7,3],[1,5]],
   '左美濃': [[7,1],[1,7]],
 };
@@ -65,8 +75,8 @@ for (const [castle, targets] of Object.entries(kingTargets)) {
     const from = side === '先手' ? [8,4] : [0,4];
     let basePosition = position;
     if (castle === '穴熊') {
-      const lanceFrom = side === '先手' ? [8,8] : [0,0];
-      const lanceTo = side === '先手' ? [7,8] : [1,0];
+      const lanceFrom = side === '先手' ? [8,0] : [0,8];
+      const lanceTo = side === '先手' ? [7,0] : [1,8];
       basePosition = movedPiece(position, side, '香', lanceFrom, lanceTo);
     }
     const before = getOpeningPlanScore(basePosition, side, 'おまかせ', castle);
@@ -89,7 +99,7 @@ for (const side of ['先手','後手']) {
   const kingFrom = side === '先手' ? [8,4] : [0,4];
   const lanceFrom = side === '先手' ? [8,8] : [0,0];
   const lanceTo = side === '先手' ? [7,8] : [1,0];
-  const kingTo = side === '先手' ? [8,8] : [0,0];
+  const kingTo = side === '先手' ? [8,0] : [0,8];
   const before = getOpeningPlanScore(position, side, 'おまかせ', '穴熊');
   const cleared = movedPiece(position, side, '香', lanceFrom, lanceTo);
   const afterLance = getOpeningPlanScore(cleared, side, 'おまかせ', '穴熊');
