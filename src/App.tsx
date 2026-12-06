@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, BookOpen, CircleHelp, Cpu, RotateCcw, RotateCw, Settings2, Sparkles, Undo2, ChevronDown } from 'lucide-react';
 import { createInitialPosition } from './shogi/initialPosition';
-import { applyMove, formatMove, getGameStatus, isInCheck, legalDrops, legalMoves, legalMovesFrom, moveGivesCheck, parseLegalUsiMove, positionKey, toSfen } from './shogi/rules';
+import { applyMove, formatMove, getGameStatus, isInCheck, legalDrops, legalMovesFrom, moveGivesCheck, parseLegalUsiMove, positionKey, toSfen } from './shogi/rules';
 import type { HandPiece, Move, Piece, Position, Side } from './shogi/types';
 import { EngineClient } from './engine/EngineClient';
 import { detectEngineCapabilities, type EngineCapabilities } from './engine/capabilities';
