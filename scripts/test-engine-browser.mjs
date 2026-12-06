@@ -86,7 +86,7 @@ try {
 
   const firstMove = await page.locator('.empty-insight strong').first().textContent();
   const firstAssets = [...loadedEngineAssets];
-  for (const required of ['adapter.js', 'bootstrap.js', 'yaneuraou.material.wasm', 'yaneuraou.material.worker.js']) {
+  for (const required of ['adapter.js', 'bootstrap.js', 'yaneuraou.halfkp.wasm', 'yaneuraou.halfkp.worker.js']) {
     if (!firstAssets.includes(required)) throw new Error(`Engine asset was not observed loading: ${required}`);
   }
   if (failedRequests.length) throw new Error(`Failed browser requests: ${JSON.stringify(failedRequests)}`);
