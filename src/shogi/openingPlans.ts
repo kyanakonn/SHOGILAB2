@@ -37,9 +37,9 @@ function strategyPlan(style: string): Plan | null {
     const file = rookFile[style];
     return { steps: [
       target('飛車を指定筋へ配置', side => [home(side), file(side)], '飛', '竜'),
-      target('銀の前進', side => [home(side) + forward(side), side === '先手' ? 5 : 3], '銀', '全'),
-      target('金の整備', side => [home(side) + forward(side), side === '先手' ? 6 : 2], '金', '全'),
-      target('角の展開', side => [home(side) + (side === '先手' ? -2 : 2), side === '先手' ? 6 : 2], '角', '馬'),
+      target('銀を中央側へ展開', side => [home(side) + 2 * forward(side), side === '先手' ? 3 : 5], '銀', '全'),
+      target('金を銀の後ろへ整備', side => [home(side) + forward(side), side === '先手' ? 3 : 5], '金', '全'),
+      target('角を斜め前へ展開', side => [home(side) + (side === '先手' ? -3 : 3), side === '先手' ? 3 : 5], '角', '馬'),
     ] };
   }
   if (style === '矢倉') return { steps: [
