@@ -35,7 +35,7 @@ function strategyPlan(style: string): Plan | null {
   };
   if (rookFile[style]) {
     const file = rookFile[style];
-    const initialFile = side => side === '先手' ? 7 : 1;
+    const initialFile = (side: Side) => side === '先手' ? 7 : 1;
     const isRangingRook = style !== '居飛車';
     const rookSteps: Step[] = isRangingRook ? [
       // Typical rook-lift route: ２八→２六→５六→５八 (sente),
