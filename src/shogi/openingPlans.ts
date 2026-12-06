@@ -86,13 +86,19 @@ function castlePlan(castle: string): Plan | null {
   const steps: Step[] = [target('玉を指定位置へ移動', king, '王')];
   if (castle === '居玉') return { steps };
   if (castle === '美濃囲い' || castle === '高美濃囲い' || castle === '銀冠') {
-    steps.push(target('金を玉の前に配置', side => [h(side) + f(side), sideFile(side, 2, 6)], '金', '全'));
-    steps.push(target('銀を玉の上部へ配置', side => [h(side) + 2 * f(side), sideFile(side, 1, 7)], '銀', '全'));
-    if (castle !== '美濃囲い') steps.push(target('上部の金銀を補強', side => [h(side) + 2 * f(side), sideFile(side, 2, 6)], '金', '全', '銀'));
+    // 先手の美濃は３八金・４七銀を基本形の目安にする。後手は左右反転。
+    steps.push(target('金を玉の隣へ配置', side => [h(side) + f(side), sideFile(side, 6, 2)], '金', '全'));
+    steps.push(target('銀を４七・６三方面へ展開', side => [h(side) + 2 * f(side), sideFile(side, 5, 3)], '銀', '全'));
+    if (castle === '高美濃囲い' || castle === '銀冠') {
+      steps.push(target('上部の金を補強', side => [h(side) + f(side), 4], '金', '全'));
+    }
+    if (castle === '銀冠') {
+      steps.push(target('銀冠の上部へ銀を配置', side => [h(side) + 2 * f(side), sideFile(side, 6, 2)], '銀', '全'));
+    }
   } else if (castle === '穴熊') {
-    steps.push(target('角の香を残して玉の通路を開ける', side => [h(side) + f(side), sideFile(side, 0, 8)], '香'));
+    steps.push(target('香を前進させて玉の通路を開ける', side => [h(side) + f(side), sideFile(side, 0, 8)], '香'));
     steps.push(target('穴熊の金を配置', side => [h(side) + f(side), sideFile(side, 1, 7)], '金', '全'));
-    steps.push(target('穴熊の銀を配置', side => [h(side) + 2 * f(side), sideFile(side, 1, 7)], '銀', '全'));
+    steps.push(target('穴熊の銀を配置', side => [h(side) + f(side), sideFile(side, 2, 6)], '銀', '全'));
   } else {
     steps.push(target('金を玉の近くへ配置', side => [h(side) + f(side), sideFile(side, 3, 5)], '金', '全'));
     steps.push(target('銀を玉の近くへ配置', side => [h(side) + 2 * f(side), sideFile(side, 2, 6)], '銀', '全'));
