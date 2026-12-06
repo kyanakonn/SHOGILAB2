@@ -49,7 +49,7 @@ const findOption = (options: UsiOption[], names: string[], type: UsiOptionType) 
 const setOption = (option: UsiOption, value: string) => `setoption name ${option.name} value ${value}`;
 
 /** Only maps settings to options explicitly advertised by the connected engine. */
-export function buildProfileCommands(options: UsiOption[], profile: EngineProfile): ProfileCommandResult {
+export function buildProfileCommands(options: UsiOption[], profile: EngineProfile, threadLimit = 2): ProfileCommandResult {
   const commands: string[] = [];
   const applied: string[] = [];
   const unsupported: string[] = [];
@@ -88,7 +88,7 @@ export function buildProfileCommands(options: UsiOption[], profile: EngineProfil
   }
   const threads = findOption(options, ['Threads'], 'spin');
   if (threads) {
-    const value = Math.max(threads.min ?? 1, Math.min(threads.max ?? 4, 4));
+    const value = Math.max(threads.min ?? 1, Math.min(threads.max ?? 4, Math.max(1, Math.floor(threadLimit))));
     commands.push(setOption(threads, String(value)));
     if (value > 1) applied.push(`探索スレッド ${value}`);
   }
