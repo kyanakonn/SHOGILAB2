@@ -53,4 +53,24 @@ for (const [castle, targets] of Object.entries(kingTargets)) {
   }
 }
 
+
+const tacticalBoard = Array.from({ length: 9 }, () => Array(9).fill(null));
+tacticalBoard[8][4] = { kind: '王', side: '先手' };
+tacticalBoard[0][4] = { kind: '王', side: '後手' };
+tacticalBoard[5][5] = { kind: '飛', side: '先手' };
+tacticalBoard[7][0] = { kind: '飛', side: '後手' };
+const tacticalPosition = {
+  board: tacticalBoard,
+  hands: position.hands,
+  turn: '先手',
+  moveNumber: 1,
+};
+const hangingRookLine = [
+  { from: [5,5], to: [7,5], promote: false },
+  { from: [7,0], to: [7,5], promote: false },
+];
+assert.equal(legalMoves(tacticalPosition).some(m => m.from?.[0] === 5 && m.from?.[1] === 5 && m.to[0] === 7 && m.to[1] === 5), true);
+assert.equal(getOpeningPlanSequenceBonus(tacticalPosition, hangingRookLine, '四間飛車', 'おまかせ'), 0,
+  'a PV that loses a rook to the opponent reply must not receive an opening-plan bonus');
+
 console.log('Opening plan tests passed');
