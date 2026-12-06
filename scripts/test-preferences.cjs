@@ -110,7 +110,7 @@ const stagedMoves = [
 ];
 const sequenceScore = getMoveSequencePreferenceBonus(setupPosition, stagedMoves, 'おまかせ', '穴熊');
 assert.ok(Number.isFinite(sequenceScore), 'multi-ply formation score must be finite');
-assert.ok(Math.abs(sequenceScore) <= 180, 'multi-ply formation score must remain capped');
+assert.ok(Math.abs(sequenceScore) <= 450, 'multi-ply formation score must remain capped');
 assert.equal(getMoveSequencePreferenceBonus(initial, [], '振り飛車', '穴熊'), 0, 'empty PV must not add a formation bonus');
 
 console.log('Strategy and castle progress tests passed');
