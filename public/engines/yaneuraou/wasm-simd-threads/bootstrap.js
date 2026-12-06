@@ -12,8 +12,8 @@ self.onmessage = async (event) => {
     initialized = true;
     try {
       const baseUrl = new URL('.', self.location.href);
-      const engineUrl = new URL('./yaneuraou.material.js', baseUrl);
-      const wasmUrl = new URL('./yaneuraou.material.wasm', baseUrl);
+      const engineUrl = new URL('./yaneuraou.halfkp.js', baseUrl);
+      const wasmUrl = new URL('./yaneuraou.halfkp.wasm', baseUrl);
       const wasmResponse = await fetch(wasmUrl);
       if (!wasmResponse.ok) {
         throw new Error(`WASMファイルを取得できませんでした (HTTP ${wasmResponse.status})`);
@@ -22,7 +22,7 @@ self.onmessage = async (event) => {
       // The generated upstream file is loaded as a classic script, not imported
       // as an ES module, because Emscripten's pthread worker uses importScripts().
       importScripts(engineUrl.href);
-      const factory = self.YaneuraOu_Material;
+      const factory = self.YaneuraOu_HalfKP;
       if (typeof factory !== 'function') {
         throw new Error('生成されたYaneuraOuモジュールを確認できません。');
       }
