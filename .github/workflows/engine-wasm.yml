@@ -1,20 +1,27 @@
-name: YaneuraOu WASM build
+name: YaneuraOu NNUE WASM build
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/engine-wasm.yml'
+      - 'YANEURAOU-WASM-PORTING.md'
+      - 'public/engines/yaneuraou/wasm-simd-threads/adapter.js'
+      - 'public/engines/yaneuraou/wasm-simd-threads/bootstrap.js'
 
 permissions:
   contents: write
 
 concurrency:
-  group: yaneuraou-wasm-build
+  group: yaneuraou-nnue-wasm-build
   cancel-in-progress: false
 
 jobs:
-  build-material:
-    name: Build and smoke-test official YaneuraOu MATERIAL WASM
+  build-nnue:
+    name: Build and browser-test YaneuraOu NNUE WASM
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       YANEURAOU_REF: 96f9f52195f579e352defbc207e35082fc13f718
       EMSDK_IMAGE: emscripten/emsdk:3.1.43
@@ -31,14 +38,14 @@ jobs:
           path: .engine-src
           persist-credentials: false
 
-      - name: Build official MATERIAL WebAssembly target
+      - name: Build official NNUE HalfKP WebAssembly target
         run: |
           docker pull "$EMSDK_IMAGE"
           docker run --rm \
             -v "$GITHUB_WORKSPACE/.engine-src:/src" \
             -w /src \
             "$EMSDK_IMAGE" \
-            bash -lc 'node tools/build/wasm_build.js material'
+            bash -lc 'node tools/build/wasm_build.js halfkp'
 
       - name: Run upstream USI and search-thread smoke test
         run: |
@@ -46,29 +53,31 @@ jobs:
             -v "$GITHUB_WORKSPACE/.engine-src:/src" \
             -w /src \
             "$EMSDK_IMAGE" \
-            bash -lc 'node tools/build/tests/wasm_thread_smoke.js build/wasm/material/lib/yaneuraou.material.js'
+            bash -lc 'node tools/build/tests/wasm_thread_smoke.js build/wasm/halfkp/lib/yaneuraou.halfkp.js'
 
-      - name: Record build provenance
+      - name: Record NNUE build provenance
         run: |
-          sudo tee .engine-src/build/wasm/material/lib/SHOGILAB2_BUILD_INFO.txt >/dev/null <<EOF
-          SHOGILAB2 YaneuraOu WebAssembly smoke build
+          sudo tee .engine-src/build/wasm/halfkp/lib/SHOGILAB2_BUILD_INFO.txt >/dev/null <<EOF
+          SHOGILAB2 YaneuraOu NNUE WebAssembly build
           Upstream repository: https://github.com/yaneurao/YaneuraOu
           Upstream commit: $YANEURAOU_REF
           Emscripten image: $EMSDK_IMAGE
-          Target: MATERIAL (material evaluation only; not an NNUE strength build)
-          Smoke test: tools/build/tests/wasm_thread_smoke.js
+          Target: YANEURAOU_ENGINE_NNUE (HalfKP)
+          Evaluation: Suisho5 2021-11-23 HalfKP embedded NNUE network
+          Evaluation resource: https://github.com/mizar/YaneuraOu/releases/download/resource/suisho5_20211123.halfkp.nnue.cpp.gz
+          Build script: tools/build/wasm_build.js halfkp
           License: GPL-3.0; see the pinned upstream source tree for license and corresponding source.
           EOF
 
-      - name: Install browser engine assets in the Vite public directory
+      - name: Install NNUE browser engine assets
         run: |
           target="public/engines/yaneuraou/wasm-simd-threads"
           mkdir -p "$target"
-          cp .engine-src/build/wasm/material/lib/yaneuraou.material.js "$target/"
-          cp .engine-src/build/wasm/material/lib/yaneuraou.material.worker.js "$target/"
-          cp .engine-src/build/wasm/material/lib/yaneuraou.material.wasm "$target/"
+          cp .engine-src/build/wasm/halfkp/lib/yaneuraou.halfkp.js "$target/"
+          cp .engine-src/build/wasm/halfkp/lib/yaneuraou.halfkp.worker.js "$target/"
+          cp .engine-src/build/wasm/halfkp/lib/yaneuraou.halfkp.wasm "$target/"
           cp .engine-src/LICENSE "$target/LICENSE"
-          cp .engine-src/build/wasm/material/lib/SHOGILAB2_BUILD_INFO.txt "$target/"
+          cp .engine-src/build/wasm/halfkp/lib/SHOGILAB2_BUILD_INFO.txt "$target/"
           cat > "$target/SOURCE.txt" <<EOF
           Corresponding source:
           https://github.com/yaneurao/YaneuraOu/tree/$YANEURAOU_REF
@@ -76,7 +85,9 @@ jobs:
           Upstream repository: https://github.com/yaneurao/YaneuraOu
           Upstream commit: $YANEURAOU_REF
           License: GPL-3.0 (see LICENSE)
-          Build profile: MATERIAL, SIMD, pthreads
+          Build profile: YANEURAOU_ENGINE_NNUE, HalfKP, SIMD, pthreads
+          Evaluation: Suisho5 HalfKP embedded NNUE network
+          Evaluation resource: https://github.com/mizar/YaneuraOu/releases/download/resource/suisho5_20211123.halfkp.nnue.cpp.gz
           EOF
 
       - name: Set up Node.js for application verification
@@ -93,34 +104,34 @@ jobs:
       - name: Verify production build
         run: npm run build
 
-      - name: Install Playwright browser test runner
+      - name: Install browser test runner
         run: |
           npm install --no-save --no-package-lock playwright@1.55.0
           npx playwright install --with-deps chromium
 
-      - name: Test real YaneuraOu engine in Chromium
+      - name: Test real YaneuraOu NNUE engine in Chromium
         run: node scripts/test-engine-browser.mjs
 
-      - name: Commit generated engine assets for Vercel deployment
+      - name: Commit generated NNUE engine assets for Vercel deployment
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/engines/yaneuraou/wasm-simd-threads
           if git diff --cached --quiet; then
-            echo "Engine assets are already up to date."
+            echo "NNUE engine assets are already up to date."
           else
-            git commit -m "Add verified YaneuraOu MATERIAL WASM assets"
+            git commit -m "Replace MATERIAL engine with verified NNUE WASM"
             git push origin HEAD:main
           fi
 
-      - name: Upload verified build artifacts
+      - name: Upload verified NNUE build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: yaneuraou-material-wasm-${{ github.sha }}
+          name: yaneuraou-nnue-halfkp-wasm-${{ github.sha }}
           path: |
-            .engine-src/build/wasm/material/lib/yaneuraou.material.js
-            .engine-src/build/wasm/material/lib/yaneuraou.material.worker.js
-            .engine-src/build/wasm/material/lib/yaneuraou.material.wasm
-            .engine-src/build/wasm/material/lib/SHOGILAB2_BUILD_INFO.txt
+            .engine-src/build/wasm/halfkp/lib/yaneuraou.halfkp.js
+            .engine-src/build/wasm/halfkp/lib/yaneuraou.halfkp.worker.js
+            .engine-src/build/wasm/halfkp/lib/yaneuraou.halfkp.wasm
+            .engine-src/build/wasm/halfkp/lib/SHOGILAB2_BUILD_INFO.txt
           if-no-files-found: error
           retention-days: 14
