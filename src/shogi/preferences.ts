@@ -226,26 +226,20 @@ export function getMovePreferenceBonus(position: Position, move: Move, style: st
 
 
 /**
- * Score the whole candidate principal variation, not just its first move.
- * Early preparation moves receive credit when they lead toward the selected
- * formation up to six of the configured side's turns later. Later plies are discounted to avoid overfitting
- * to speculative engine lines.
+ * Evaluate how much a candidate PV advances the selected opening plan.
+ * A longer PV is important because castles and Ranging Rook development need
+ * several preparatory moves. The engine score remains a safety gate in App.tsx:
+ * this bonus chooses the preferred plan only among tactically close candidates.
  */
 export function getMoveSequencePreferenceBonus(position: Position, moves: Move[], style: string, castle: string) {
-  if (!moves.length || ((style === 'おまかせ' || style === 'その他') && (castle === 'おまかせ' || castle === 'その他'))) return 0;
+  if (!moves.length || position.moveNumber >= 30
+    || ((style === 'おまかせ' || style === 'その他') && (castle === 'おまかせ' || castle === 'その他'))) return 0;
   let current = position;
-  let totalBonus = 0;
-  let discount = 1;
-  for (let index = 0; index < Math.min(moves.length, 12); index++) {
-    const move = moves[index];
-    // The PV alternates sides. Only score the configured side's own moves;
-    // still replay opponent moves so subsequent positions stay synchronized.
-    if (current.turn === position.turn) {
-      const bonus = getMovePreferenceBonus(current, move, style, castle);
-      totalBonus += bonus * discount;
-      discount *= 0.72;
-    }
+  for (const move of moves.slice(0, 20)) {
     current = applyMove(current, move);
   }
-  return Math.round(Math.max(-180, Math.min(180, totalBonus)));
+  const progress = total(current, position.turn, style, castle)
+    - total(position, position.turn, style, castle);
+  const openingWeight = position.moveNumber <= 12 ? 1 : (30 - position.moveNumber) / 18;
+  return Math.round(Math.max(-450, Math.min(450, progress * 3 * openingWeight)));
 }
