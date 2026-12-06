@@ -37,13 +37,32 @@ function strategyPlan(style: string): Plan | null {
     const file = rookFile[style];
     const initialFile = (side: Side) => side === '先手' ? 7 : 1;
     const isRangingRook = style !== '居飛車';
+    const hasRookAt = (position: Position, side: Side, square: Square) => {
+      const piece = position.board[square[0]][square[1]];
+      return piece?.side === side && (piece.kind === '飛' || piece.kind === '竜');
+    };
+    const rookStep = (
+      label: string,
+      square: (side: Side) => Square,
+      completedAt: Array<(side: Side) => Square> = [],
+    ): Step => ({
+      label,
+      square,
+      kinds: ['飛', '竜'],
+      // A route milestone remains complete after the rook advances to a later
+      // stage; otherwise leaving ２六 for ５六 would erase all progress.
+      complete: (position, side) => [square, ...completedAt].some(targetSquare =>
+        hasRookAt(position, side, targetSquare(side))),
+    });
+    const liftSquare = (side: Side): Square => [home(side) + 3 * forward(side), initialFile(side)];
+    const swingSquare = (side: Side): Square => [home(side) + 3 * forward(side), file(side)];
+    const settleSquare = (side: Side): Square => [home(side) + forward(side), file(side)];
     const rookSteps: Step[] = isRangingRook ? [
       // Typical rook-lift route: ２八→２六→５六→５八 (sente),
-      // mirrored for gote. The old target used the king's home rank,
-      // which made the desired rook square occupied and therefore impossible.
-      target('飛車を浮き飛車の位置へ上げる', side => [home(side) + 3 * forward(side), initialFile(side)], '飛', '竜'),
-      target('飛車を指定筋へ振る', side => [home(side) + 3 * forward(side), file(side)], '飛', '竜'),
-      target('飛車を自陣側へ引き付ける', side => [home(side) + forward(side), file(side)], '飛', '竜'),
+      // mirrored for gote.
+      rookStep('飛車を浮き飛車の位置へ上げる', liftSquare, [swingSquare, settleSquare]),
+      rookStep('飛車を指定筋へ振る', swingSquare, [settleSquare]),
+      rookStep('飛車を自陣側へ引き付ける', settleSquare),
     ] : [
       target('飛車を居飛車の位置に保つ', side => [home(side) + forward(side), file(side)], '飛', '竜'),
     ];
