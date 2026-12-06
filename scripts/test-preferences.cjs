@@ -17,10 +17,10 @@ laneBoard[7][6] = { kind: '銀', side: '先手' };
 laneBoard[8][4] = { kind: '王', side: '先手' };
 const lanePosition = { ...initial, board: laneBoard, turn: '先手' };
 const clearRookLane = { from: [7, 6], to: [6, 5], promote: false };
-const leaveRookLaneBlocked = { from: [7, 6], to: [6, 7], promote: false };
+const unrelatedKingMove = { from: [8, 4], to: [7, 3], promote: false };
 assert.ok(
   getMovePreferenceBonus(lanePosition, clearRookLane, '四間飛車', 'おまかせ')
-    > getMovePreferenceBonus(lanePosition, leaveRookLaneBlocked, '四間飛車', 'おまかせ'),
+    > getMovePreferenceBonus(lanePosition, unrelatedKingMove, '四間飛車', 'おまかせ'),
   'Ranging Rook must prefer clearing the horizontal rook development lane'
 );
 const genericRookProgress = getMovePreferenceBonus(initial, rookMove, '振り飛車', 'おまかせ');
