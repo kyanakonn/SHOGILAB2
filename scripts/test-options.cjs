@@ -23,7 +23,7 @@ assert.deepEqual(result.commands, [
   'setoption name Threads value 2',
   'setoption name USI_Style value 振り飛車',
   'setoption name USI_Castle value 美濃囲い',
-  'setoption name MultiPV value 4',
+  'setoption name MultiPV value 8',
 ]);
 assert.equal(result.unsupported.length, 0);
 const lowThread = buildProfileCommands([threads], { level: 'おまかせ', style: 'おまかせ', castle: 'おまかせ' }, 1);
