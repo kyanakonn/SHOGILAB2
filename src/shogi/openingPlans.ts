@@ -23,18 +23,20 @@ const target = (label: string, square: (side: Side) => Square, ...kinds: string[
 const condition = (label: string, complete: (position: Position, side: Side) => boolean): Step => ({ label, square: () => [4, 4], kinds: [], complete });
 
 function strategyPlan(style: string): Plan | null {
+  // Board columns are 0=９筋 ... 8=１筋. Both sides use the same
+  // absolute file coordinates; only their home ranks differ.
   const rookFile: Record<string, (side: Side) => number> = {
-    '居飛車': side => side === '先手' ? 7 : 1,
-    '振り飛車': () => 4,
-    '四間飛車': side => side === '先手' ? 3 : 5,
-    '三間飛車': side => side === '先手' ? 2 : 6,
-    '中飛車': () => 4,
-    '向かい飛車': side => side === '先手' ? 1 : 7,
+    '居飛車': side => side === '先手' ? 7 : 1, // ２筋 / ８筋 (keep the rook home)
+    '振り飛車': () => 4,                       // ５筋を目安にする
+    '四間飛車': () => 5,                       // ４筋
+    '三間飛車': () => 6,                       // ３筋
+    '中飛車': () => 4,                         // ５筋
+    '向かい飛車': () => 7,                    // ２筋
   };
   if (rookFile[style]) {
     const file = rookFile[style];
     return { steps: [
-      target('飛車の配置', side => [home(side) + forward(side), file(side)], '飛', '竜'),
+      target('飛車を指定筋へ配置', side => [home(side), file(side)], '飛', '竜'),
       target('銀の前進', side => [home(side) + forward(side), side === '先手' ? 5 : 3], '銀', '全'),
       target('金の整備', side => [home(side) + forward(side), side === '先手' ? 6 : 2], '金', '全'),
       target('角の展開', side => [home(side) + (side === '先手' ? -2 : 2), side === '先手' ? 6 : 2], '角', '馬'),
@@ -70,16 +72,19 @@ function castlePlan(castle: string): Plan | null {
   const kingTargets: Record<string, (side: Side) => Square> = {
     '居玉': side => [h(side), 4],
     '矢倉囲い': side => [h(side) + f(side), sideFile(side, 2, 6)],
-    '美濃囲い': side => [h(side) + f(side), sideFile(side, 1, 7)],
-    '高美濃囲い': side => [h(side) + f(side), sideFile(side, 1, 7)],
-    '銀冠': side => [h(side) + 2 * f(side), sideFile(side, 1, 7)],
+    // 美濃囲いの玉は先手２八・後手８二へ寄せる。
+    '美濃囲い': side => [h(side) + f(side), sideFile(side, 7, 1)],
+    '高美濃囲い': side => [h(side) + f(side), sideFile(side, 7, 1)],
+    '銀冠': side => [h(side) + 2 * f(side), sideFile(side, 7, 1)],
     '穴熊': side => [h(side), sideFile(side, 0, 8)],
-    '船囲い': side => [h(side) + f(side), sideFile(side, 7, 1)],
-    '左美濃': side => [h(side) + f(side), 3],
+    // 船囲いは玉を６筋側へ、左美濃は８筋側へ寄せる。
+    '船囲い': side => [h(side) + f(side), sideFile(side, 3, 5)],
+    '左美濃': side => [h(side) + f(side), sideFile(side, 1, 7)],
   };
   const king = kingTargets[castle];
   if (!king) return null;
   const steps: Step[] = [target('玉を指定位置へ移動', king, '王')];
+  if (castle === '居玉') return { steps };
   if (castle === '美濃囲い' || castle === '高美濃囲い' || castle === '銀冠') {
     steps.push(target('金を玉の前に配置', side => [h(side) + f(side), sideFile(side, 2, 6)], '金', '全'));
     steps.push(target('銀を玉の上部へ配置', side => [h(side) + 2 * f(side), sideFile(side, 1, 7)], '銀', '全'));
