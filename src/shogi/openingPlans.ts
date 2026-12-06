@@ -129,6 +129,26 @@ export function getOpeningPlanScore(position: Position, side: Side, style: strin
   return styleScore + castleScore;
 }
 
+const MATERIAL_VALUE: Record<string, number> = {
+  飛: 1000, 竜: 1050, 角: 900, 馬: 950, 金: 600, 銀: 500, 全: 600,
+  桂: 350, 圭: 600, 香: 300, 杏: 600, 歩: 100, と: 600,
+};
+function materialBalance(position: Position, side: Side): number {
+  let balance = 0;
+  for (const row of position.board) for (const piece of row) {
+    if (!piece || piece.kind === '王') continue;
+    const value = MATERIAL_VALUE[piece.kind] ?? 0;
+    balance += piece.side === side ? value : -value;
+  }
+  for (const handSide of ['先手', '後手'] as Side[]) {
+    for (const [kind, count] of Object.entries(position.hands[handSide])) {
+      const value = (MATERIAL_VALUE[kind] ?? 0) * count;
+      balance += handSide === side ? value : -value;
+    }
+  }
+  return balance;
+}
+
 /**
  * Compare legal PVs by the progress they make through the selected ordered plans.
  * Every replayed move is checked against the local rules before it is applied.
@@ -159,6 +179,10 @@ export function getOpeningPlanSequenceBonus(position: Position, moves: Move[], s
       ownIndex++;
     }
   }
+  // A formation bonus must never rescue a line that simply drops material.
+  // Compare after the opponent's reply (and our next reply when present), so
+  // ordinary exchanges and immediate recaptures are not mistaken for blunders.
+  if (moves.length >= 2 && materialBalance(current, position.turn) - materialBalance(position, position.turn) <= -300) return 0;
   const fade = position.moveNumber <= 12 ? 1 : Math.max(0, (30 - position.moveNumber) / 18);
   return Math.round(Math.max(-520, Math.min(520, accumulated * 1.8 * fade)));
 }
